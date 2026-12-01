@@ -75,6 +75,12 @@
     }
   }
 
+  textarea.input-inline {
+    resize: vertical;
+    min-height: 4rem;
+    max-width: 100%;
+  }
+
   select::-webkit-scrollbar {
     width: 6px;
 
