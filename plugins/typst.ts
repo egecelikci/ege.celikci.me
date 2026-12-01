@@ -7,8 +7,6 @@ import { NodeCompiler } from "@myriaddreamin/typst-ts-node-compiler";
 import type { Entry } from "@lumeland/core/fs.ts";
 import type Site from "@lumeland/core/site.ts";
 import type { Engine, Helper } from "@lumeland/core/renderer.ts";
-
-// Import types from deps.ts for TypeScript safety
 import type {
   CompileDocArgs,
   NodeCompiler as NodeCompilerType,
@@ -28,8 +26,6 @@ export interface Options {
   /** Options used when exporting to SVG. */
   svg?: {
     /**
-     * Options used when exporting to SVG:
-     *
      * "plain" flattens text/images into a fully self-contained SVG — required
      * for static rasterizers (resvg, Sharp/librsvg, ImageMagick). "rich" emits
      * Typst's deduplicated/optimized SVG — smaller for text-heavy docs, but
@@ -39,43 +35,81 @@ export interface Options {
   };
 }
 
-// 2. Explicitly type defaults as `Options` instead of using `satisfies Options`
 export const defaults = {
   svg: {
     mode: (path: string) => (path.endsWith(".rich.svg") ? "rich" : "plain"),
   },
 } satisfies Options;
 
+/** Loader callback that supplies Typst font buffers and `.typ` source entries on demand. */
+export type TypstLoader = (needFonts: boolean) => Promise<{
+  fontBlobs?: Buffer[];
+  sources: [string, string][];
+}>;
+
+/**
+ * Build string-valued `sys.inputs` entries for the Typst compiler.
+ *
+ * @param format - Target output format (`"html"`, `"svg"`, or `"pdf"`).
+ * @param data - Page or helper data object whose scalar fields should pass through.
+ * @returns Record containing `x-target` and stringified scalar inputs.
+ */
+export function buildTypstInputs(
+  format: string,
+  data: Record<string, unknown>,
+): Record<string, string> {
+  const inputs: Record<string, string> = { "x-target": format };
+  for (const [key, value] of Object.entries(data)) {
+    if (
+      typeof value === "string" ||
+      (typeof value === "number" && Number.isFinite(value))
+    ) {
+      inputs[key] = String(value);
+    }
+  }
+  return inputs;
+}
+
 export class TypstEngine implements Engine {
   readonly #options: Options;
-  #compiler?: NodeCompilerType;
+  readonly #loader?: TypstLoader;
+  #compiler: Promise<NodeCompilerType> | null = null;
+  #fonts: Buffer[] | null = null;
 
-  constructor(options: Options) {
+  constructor(options: Options, loader?: TypstLoader) {
     this.#options = options;
+    this.#loader = loader;
   }
 
-  initCompiler(fontBlobs: Buffer[], sources: [string, string][]) {
+  async #getCompiler(): Promise<NodeCompilerType> {
     if (!this.#compiler) {
-      this.#compiler = NodeCompiler.create({
-        workspace: "/",
-        fontArgs: [{ fontBlobs }],
+      this.#compiler = (async () => {
+        const loaded = this.#loader
+          ? await this.#loader(this.#fonts === null)
+          : { fontBlobs: [] as Buffer[], sources: [] as [string, string][] };
+        // Keep font blobs cached across rebuilds since reloading font files is expensive.
+        if (this.#fonts === null) {
+          this.#fonts = loaded.fontBlobs ?? [];
+        }
+        const compiler = NodeCompiler.create({
+          workspace: "/",
+          fontArgs: [{ fontBlobs: this.#fonts }],
+        });
+        for (const [path, content] of loaded.sources) {
+          compiler.addSource(path, content);
+        }
+        return compiler;
+      })().catch((error) => {
+        // Do not keep a failed initialization promise cached across rebuilds.
+        this.#compiler = null;
+        throw error;
       });
-    }
-    for (const [path, content] of sources) {
-      this.#compiler.addSource(path, content);
-    }
-  }
-
-  /** async access to the underlying compiler */
-  #getCompiler(): NodeCompilerType {
-    if (!this.#compiler) {
-      throw new Error("Uninitialized compiler");
     }
     return this.#compiler;
   }
 
   deleteCache(): void {
-    this.#compiler = undefined;
+    this.#compiler = null;
   }
 
   #format(url: unknown) {
@@ -87,23 +121,16 @@ export class TypstEngine implements Engine {
     return "html";
   }
 
-  render(
+  async render(
     content: string,
-    data: Record<string, unknown>,
+    data: Record<string, unknown> = {},
     filename?: string,
-  ): string | Uint8Array {
-    const compiler = this.#getCompiler();
+  ): Promise<string | Uint8Array> {
+    const compiler = await this.#getCompiler();
     const format = this.#format(data.url);
-    const inputs: Record<string, string> = {
-      "x-target": format,
-      ...Object.fromEntries(
-        Object.entries(data).filter(
-          ([, value]) => typeof value === "string" || typeof value === "number",
-        ),
-      ),
+    const args: CompileDocArgs = {
+      inputs: buildTypstInputs(format, data),
     };
-
-    const args: CompileDocArgs = { inputs };
 
     if (filename) {
       compiler.addSource(filename, content);
@@ -115,24 +142,23 @@ export class TypstEngine implements Engine {
     try {
       switch (format) {
         case "svg":
-          return this.#renderSvg(args, data.url as string);
+          return this.#renderSvg(compiler, args, data.url as string);
         case "pdf":
-          return this.#renderPdf(args);
+          return this.#renderPdf(compiler, args);
         default:
-          return this.#renderHtml(args);
+          return this.#renderHtml(compiler, args);
       }
     } catch (error) {
       log.error(
         `[typst plugin] Failed to compile ${
           filename ?? "unknown"
-        } (${format}): ${error} ${(error as { code: string }).code}`,
+        } (${format}): ${error}`,
       );
       throw error;
     }
   }
 
-  #renderSvg(args: CompileDocArgs, url: string) {
-    const compiler = this.#getCompiler();
+  #renderSvg(compiler: NodeCompilerType, args: CompileDocArgs, url: string) {
     const mode =
       typeof this.#options.svg?.mode === "function"
         ? this.#options.svg.mode(url)
@@ -141,13 +167,13 @@ export class TypstEngine implements Engine {
     return mode === "rich" ? compiler.svg(args) : compiler.plainSvg(args);
   }
 
-  #renderPdf(args: CompileDocArgs) {
-    const compiler = this.#getCompiler();
+  #renderPdf(compiler: NodeCompilerType, args: CompileDocArgs) {
+    if (!this.#options.pdf) return compiler.pdf(args);
     const {
       standard: pdfStandard,
       tags: pdfTags,
       creationTimestamp,
-    } = this.#options.pdf ?? {};
+    } = this.#options.pdf;
     return compiler.pdf(args, {
       pdfStandard,
       pdfTags,
@@ -155,8 +181,7 @@ export class TypstEngine implements Engine {
     });
   }
 
-  #renderHtml(args: CompileDocArgs) {
-    const compiler = this.#getCompiler();
+  #renderHtml(compiler: NodeCompilerType, args: CompileDocArgs) {
     const result = compiler.tryHtml(args);
 
     if (result.hasError()) {
@@ -177,53 +202,55 @@ export function typst(userOptions?: Options) {
   const options = merge(defaults, userOptions);
 
   return (site: Site) => {
-    const engine = new TypstEngine(options);
-    let blobs: Buffer[] | undefined;
-
-    site.loadPages([".typ"], {
-      loader: textLoader,
-      engine,
-    });
-
-    site.addEventListener("beforeRender", async (event) => {
-      // Load all fonts added to Lume
-      if (!blobs) {
-        const fontsExtensions = new Set([".woff2", ".woff", ".ttf", ".otf"]);
+    const engine = new TypstEngine(options, async (needFonts) => {
+      let fontBlobs: Buffer[] | undefined;
+      if (needFonts) {
+        const fontExts = new Set([".ttf", ".otf"]);
         const fonts: Entry[] = [
-          ...event.pages
-            .filter((page) => fontsExtensions.has(page.src.ext))
+          ...site.pages
+            .filter((page) => fontExts.has(page.src.ext))
             .map((page) => page.src.entry)
             .filter((entry) => entry !== undefined),
           ...site.files
-            .filter((file) => fontsExtensions.has(file.src.ext))
+            .filter((file) => fontExts.has(file.src.ext))
             .map((file) => file.src.entry)
             .filter((entry) => entry !== undefined),
+          ...Array.from(site.fs.entries.values()).filter(
+            (entry) =>
+              entry.type === "file" &&
+              (entry.path.endsWith(".ttf") || entry.path.endsWith(".otf")),
+          ),
         ];
-
-        blobs = await Promise.all(
-          fonts.map(async (entry) => {
+        const uniqueFonts = Array.from(new Set(fonts));
+        fontBlobs = await Promise.all(
+          uniqueFonts.map(async (entry) => {
             const { content } = await entry.getContent(binaryLoader);
             return Buffer.from(content as Uint8Array);
           }),
         );
       }
 
-      const src: Entry[] = Array.from(site.fs.entries.values()).filter(
+      const typSources: Entry[] = Array.from(site.fs.entries.values()).filter(
         (entry) => entry.path.endsWith(".typ"),
       );
       const sources: [string, string][] = await Promise.all(
-        src.map(async (entry) => {
+        typSources.map(async (entry) => {
           const { content } = await entry.getContent(textLoader);
           return [entry.path, content as string];
         }),
       );
 
-      engine.initCompiler(blobs, sources);
+      return { fontBlobs, sources };
+    });
+
+    site.loadPages([".typ"], {
+      loader: textLoader,
+      engine,
     });
 
     site.filter(
       "typst",
-      ((content: string, data: Record<string, string> = {}) =>
+      ((content: string, data: Record<string, unknown> = {}) =>
         engine.render(content, data)) as Helper,
       true,
     );

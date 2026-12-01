@@ -106,7 +106,7 @@ export default function typstOg() {
           return;
         }
 
-        const svg = engine!.render(typstSource, {
+        const svg = await engine!.render(typstSource, {
           url: "/og.svg",
           "og-title": title,
           "og-description": desc,
