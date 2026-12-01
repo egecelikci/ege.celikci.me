@@ -3,11 +3,7 @@
  * Securely fetches ListenBrainz album stats, Cover Art Archive art, and Google Fonts from a single Netlify Edge Function to avoid CORS issues and token exposure.
  */
 
-import {
-  COLLAGE_API,
-  collageApiParams,
-  collageApiUrl,
-} from "../../../lib/collage-api.ts";
+import { collageApiParams, collageApiUrl } from "../../../lib/collage-api.ts";
 
 /** The runtime global Netlify documents for edge functions, so this file needs no Deno types. */
 declare const Netlify: { env: { get(name: string): string | undefined } };
@@ -79,8 +75,9 @@ function jsonError(message: string, status: number): Response {
  * function. The route lives here rather than in `netlify.toml` so the two stay together.
  */
 export const config = {
+  // Netlify parses `config` statically and requires string literals; `collage-proxy.test.ts` checks parity with `COLLAGE_API`.
   // The bare path still serves the query string form to pages opened before the switch.
-  path: [COLLAGE_API, `${COLLAGE_API}/*`],
+  path: ["/api/collage-proxy", "/api/collage-proxy/*"],
   cache: "manual",
 };
 

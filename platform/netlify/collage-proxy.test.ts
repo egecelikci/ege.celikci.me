@@ -2,7 +2,8 @@
 
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import handler from "./collage-proxy.ts";
+import { COLLAGE_API } from "../../lib/collage-api.ts";
+import handler, { config } from "./edge-functions/collage-proxy.ts";
 
 const realFetch = globalThis.fetch;
 
@@ -162,4 +163,8 @@ test("font route rejects invalid family and weight", async () => {
       .status,
     400,
   );
+});
+
+test("edge config routes match COLLAGE_API", () => {
+  assert.deepEqual(config.path, [COLLAGE_API, `${COLLAGE_API}/*`]);
 });
