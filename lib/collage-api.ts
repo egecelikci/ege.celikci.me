@@ -8,10 +8,13 @@
 /** The proxy's route, also the prefix of every URL it serves. */
 export const COLLAGE_API = "/api/collage-proxy";
 
+/** Supported endpoints served by the collage proxy. */
+export type CollageApiSource = "lb" | "cover" | "font";
+
 /**
  * Build a proxy URL.
  *
- * @param source - `lb`, `lfm`, `cover` or `font`.
+ * @param source - `lb`, `cover` or `font`.
  * @param params - The parameters, in a stable order so equal requests share one cache entry.
  * @returns The same-origin URL.
  * @example
@@ -20,7 +23,7 @@ export const COLLAGE_API = "/api/collage-proxy";
  * ```
  */
 export function collageApiUrl(
-  source: string,
+  source: CollageApiSource,
   params: Record<string, string>,
 ): string {
   const pairs = Object.entries(params).flatMap(([key, value]) => [
@@ -37,17 +40,23 @@ export function collageApiUrl(
  * @returns The parameters, or `null` when the path is malformed.
  */
 export function collageApiParams(url: URL): URLSearchParams | null {
-  const rest = url.pathname
-    .slice(COLLAGE_API.length)
-    .split("/")
-    .filter(Boolean);
-  if (rest.length === 0) return url.searchParams;
-  const [source, ...pairs] = rest;
+  if (!url.pathname.startsWith(COLLAGE_API)) return null;
+  const suffix = url.pathname.slice(COLLAGE_API.length);
+  if (suffix.length > 0 && !suffix.startsWith("/")) return null;
+  const tail = suffix.replace(/^\/+|\/+$/g, "");
+  if (!tail) return url.searchParams;
+  const segments = tail.split("/");
+  // An empty inner segment (`//`) would shift key/value pairs out of alignment.
+  if (segments.some((s) => s === "")) return null;
+  const [source, ...pairs] = segments;
   if (pairs.length % 2 !== 0) return null;
   const params = new URLSearchParams({ source });
   try {
     for (let i = 0; i < pairs.length; i += 2) {
-      params.set(pairs[i], decodeURIComponent(pairs[i + 1]));
+      const key = pairs[i];
+      // Prevent a trailing `/source/...` segment from overriding the leading route segment.
+      if (key === "source") return null;
+      params.set(key, decodeURIComponent(pairs[i + 1]));
     }
   } catch {
     return null;

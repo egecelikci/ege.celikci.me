@@ -1,5 +1,5 @@
 /**
- * The contract between the collage page, its worker and the wasm kernel.
+ * The contract between the collage page, its worker and the background kernel.
  *
  * These types are shared so a change to an option name breaks the compiler on both sides instead of silently reaching the worker as `undefined`.
  */
@@ -12,7 +12,7 @@ export interface Album {
   img?: string;
 }
 
-/** Palette for the generated background; the index is what the wasm kernel takes. */
+/** Palette for the generated background; the index is what the background kernel takes. */
 export const BG_MODES = [
   "aura",
   "silver",
@@ -120,9 +120,10 @@ export function isTextCase(value: unknown): value is TextCase {
 
 function toGridSize(value: unknown, name: string): number {
   const size = typeof value === "number" ? value : Number(value);
-  if (!Number.isInteger(size) || size < 1 || size > MAX_GRID) {
+  // The background kernel requires at least a 2x2 mesh to interpolate across.
+  if (!Number.isInteger(size) || size < 2 || size > MAX_GRID) {
     throw new RangeError(
-      `${name} must be an integer in 1..${MAX_GRID}: ${String(value)}`,
+      `${name} must be an integer in 2..${MAX_GRID}: ${String(value)}`,
     );
   }
   return size;

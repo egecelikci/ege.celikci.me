@@ -84,7 +84,10 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 /** Serve `dist/` and the proxy fixtures on a fake origin; anything else is blocked. */
-async function serveSite(context: BrowserContext) {
+async function serveSite(
+  context: BrowserContext,
+  statsError?: { status: number; error: string },
+) {
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== ORIGIN) return route.abort();
@@ -92,6 +95,12 @@ async function serveSite(context: BrowserContext) {
     if (url.pathname.startsWith(COLLAGE_API)) {
       const params = collageApiParams(url);
       if (params?.get("source") === "lb") {
+        if (statsError) {
+          return route.fulfill({
+            status: statsError.status,
+            json: { error: statsError.error },
+          });
+        }
         return route.fulfill({ json: { albums: ALBUMS } });
       }
       const cover = covers.get(params?.get("mbid") ?? "");
@@ -196,7 +205,6 @@ for (const style of STYLES) {
     test(`${style} ${grid}`, async ({ context, page }) => {
       await serveSite(context);
       const settings = {
-        source: "lb",
         user: "fixture",
         period: "this_week",
         gridSize: grid,
@@ -289,3 +297,48 @@ for (const style of STYLES) {
     });
   }
 }
+
+test("legacy lfm settings migrate half_year to half_yearly and generate a collage", async ({
+  context,
+  page,
+}) => {
+  await serveSite(context);
+  await page.addInitScript(
+    (saved) => {
+      localStorage.setItem("collage-settings-v9", saved);
+    },
+    JSON.stringify({ source: "lfm", user: "fixture", period: "half_year" }),
+  );
+  await page.goto(`${ORIGIN}/collage/`);
+
+  await expect(page.locator("#period")).toHaveValue("half_yearly");
+  await expect(
+    page.getByRole("button", { name: "Download collage as JPG" }),
+  ).toBeEnabled({ timeout: 30_000 });
+});
+
+test("stats error stays visible and keeps download disabled", async ({
+  context,
+  page,
+}) => {
+  await serveSite(context, {
+    status: 404,
+    error: "ListenBrainz user not found",
+  });
+  await page.addInitScript(
+    (saved) => {
+      localStorage.setItem("collage-settings-v9", saved);
+    },
+    JSON.stringify({ user: "missing-user", period: "this_week" }),
+  );
+  await page.goto(`${ORIGIN}/collage/`);
+
+  const status = page.locator("#status-text");
+  await expect(status).toContainText("ListenBrainz user not found", {
+    timeout: 15_000,
+  });
+  await expect(status).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download collage as JPG" }),
+  ).toBeDisabled();
+});

@@ -19,7 +19,13 @@
 import { collageApiUrl } from "../../../lib/collage-api.ts";
 import { renderBackground } from "./collage/kernel.ts";
 import { FALLBACK_COLOR, type Rgb, vibrantColor } from "./collage/color.ts";
-import { calculateLayout, gridCoordinates, MARGIN } from "./collage/layout.ts";
+import {
+  calculateLayout,
+  CANVAS_HEIGHT as H,
+  CANVAS_WIDTH as W,
+  gridCoordinates,
+  MARGIN,
+} from "./collage/layout.ts";
 import {
   type Album,
   bgModeIndex,
@@ -29,8 +35,6 @@ import {
   type WorkerResponse,
 } from "./collage/types.ts";
 
-const W = 1080;
-const H = 1920;
 const FONT_SANS = "'DM Sans', 'Inter', system-ui, -apple-system, sans-serif";
 const FONT_MONO = "'DM Mono', monospace";
 
@@ -179,6 +183,9 @@ self.onmessage = async (e: MessageEvent) => {
     fontFamily,
   } = parsed;
 
+  const safeFont = fontFamily.replace(/[^A-Za-z0-9 +-]/g, "").trim();
+  const finalImages: (ImageBitmap | null)[] = [];
+
   try {
     /** PHASE 1: FONTS */
 
@@ -187,9 +194,9 @@ self.onmessage = async (e: MessageEvent) => {
       await ensureDefaultFonts();
     }
 
-    if (fontFamily && fontFamily !== "DM Sans" && fontFamily !== "DM Mono") {
-      post({ type: "status", text: `loading font: ${fontFamily}` });
-      await Promise.all(["400", "700"].map((w) => loadFont(fontFamily, w)));
+    if (safeFont && safeFont !== "DM Sans" && safeFont !== "DM Mono") {
+      post({ type: "status", text: `loading font: ${safeFont}` });
+      await Promise.all(["400", "700"].map((w) => loadFont(safeFont, w)));
     }
 
     /** PHASE 2: LAYOUT + COVER FETCHING */
@@ -203,7 +210,6 @@ self.onmessage = async (e: MessageEvent) => {
     const targetCount = cols * rows;
 
     const finalAlbums: Album[] = [];
-    const finalImages: (ImageBitmap | null)[] = [];
     let sourceIndex = 0;
 
     post({ type: "status", text: "resolving artwork URLs" });
@@ -246,8 +252,7 @@ self.onmessage = async (e: MessageEvent) => {
     }
 
     /**
-     * Thermal: clamp vibrant colors into stark thermal-camera palette BEFORE
-     * passing to WASM, so the mesh gradient uses the harsh banded colors.
+     * Thermal: clamp vibrant colors into stark thermal-camera palette before passing to the kernel, so the mesh gradient uses the harsh banded colors.
      */
     if (bgMode === "thermal") {
       for (let i = 0; i < gridColors.length; i += 3) {
@@ -271,11 +276,11 @@ self.onmessage = async (e: MessageEvent) => {
       }
     }
 
-    /** PHASE 4: WASM BACKGROUND RENDER */
+    /** PHASE 4: BACKGROUND RENDER */
 
     post({
       type: "status",
-      text: "compositing background layer natively",
+      text: "compositing background layer",
     });
 
     const bgModeNum = bgModeIndex(bgMode);
@@ -310,11 +315,7 @@ self.onmessage = async (e: MessageEvent) => {
     /** Pass the underlying ArrayBuffer directly — zero extra copies. */
     const pixelData = new Uint8Array(imageData.data.buffer);
 
-    /**
-     * Rust now handles ALL layers: gaussian splat aura, glass frosted tint,
-     * velvet gradient, silver desat+sheen, terminal phosphor, vignette,
-     * and darkenBottom.
-     */
+    /** Render gaussian splat aura, glass tint, velvet gradient, silver sheen, terminal phosphor, vignette, and darkenBottom. */
     const rendered = renderBackground({
       data: pixelData,
       width: W,
@@ -362,7 +363,19 @@ self.onmessage = async (e: MessageEvent) => {
       );
       ctx.clip();
       if (finalImages[i]) {
-        ctx.drawImage(finalImages[i]!, x, y, layout.itemSize, layout.itemSize);
+        const img = finalImages[i]!;
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(
+          img,
+          (img.width - side) / 2,
+          (img.height - side) / 2,
+          side,
+          side,
+          x,
+          y,
+          layout.itemSize,
+          layout.itemSize,
+        );
       } else {
         ctx.fillStyle = "#18181b";
         ctx.fillRect(x, y, layout.itemSize, layout.itemSize);
@@ -397,8 +410,8 @@ self.onmessage = async (e: MessageEvent) => {
       text: `rendering album list (${listLimit} entries)`,
     });
 
-    const customFont = fontFamily ? `'${fontFamily}', ${FONT_SANS}` : FONT_SANS;
-    const customMono = fontFamily ? `'${fontFamily}', ${FONT_MONO}` : FONT_MONO;
+    const customFont = safeFont ? `'${safeFont}', ${FONT_SANS}` : FONT_SANS;
+    const customMono = safeFont ? `'${safeFont}', ${FONT_MONO}` : FONT_MONO;
 
     ctx.textRendering = "geometricPrecision";
 
@@ -451,31 +464,8 @@ self.onmessage = async (e: MessageEvent) => {
     }
 
     /** PHASE 7: FOOTER / BRANDING */
-    let footerText = footer || "";
-    if (!footerText) {
-      const now = new Date();
-      const mY = now.toLocaleDateString("en-US", {
-        month: "numeric",
-        year: "2-digit",
-      });
-      const mD = now.toLocaleDateString("en-US", {
-        month: "numeric",
-        day: "numeric",
-      });
-      const periodMap: Record<string, string> = {
-        this_week: `top albums • week of ${mD}`,
-        this_month: `top albums • ${mY}`,
-        this_year: `top albums • ${now.getFullYear()}`,
-        week: `top albums • week of ${mD}`,
-        month: `top albums • ${mY}`,
-        quarter: `top albums • past quarter (${mY})`,
-        half_year: `top albums • past 6 months (${mY})`,
-        half_yearly: `top albums • past 6 months (${mY})`,
-        year: `top albums • ${now.getFullYear()}`,
-        all_time: "top albums • all time",
-      };
-      footerText = periodMap[period] || `top albums • ${period}`;
-    }
+    const footerLine =
+      footer.trim() || `TOP ALBUMS • ${period.replace(/_/g, " ")} • ${user}`;
 
     const brandingColor = isTerminal
       ? "rgba(0,255,80,0.20)"
@@ -485,19 +475,17 @@ self.onmessage = async (e: MessageEvent) => {
     ctx.font = `bold 16px ${customMono}`;
     ctx.letterSpacing = "8px";
     ctx.fillText(
-      transformText(
-        `TOP ALBUMS • ${period.replace(/_/g, " ")} • ${user}`,
-        textCase,
-      ),
+      transformText(footerLine, textCase),
       W / 2,
       H - 100,
+      W - MARGIN * 2,
     );
     ctx.letterSpacing = "2px";
     if (showSite) {
       ctx.fillText(transformText("EGE.CELIKCI.ME", textCase), W / 2, H - 72);
     }
 
-    /** PHASE 11: ENCODE */
+    /** PHASE 8: ENCODE */
     post({ type: "status", text: "encoding canvas to JPEG" });
     const blob = await offscreen.convertToBlob({
       type: "image/jpeg",
@@ -506,5 +494,7 @@ self.onmessage = async (e: MessageEvent) => {
     post({ type: "done", blob });
   } catch (err: unknown) {
     post({ type: "error", message: (err as Error)?.message ?? String(err) });
+  } finally {
+    for (const img of finalImages) img?.close();
   }
 };

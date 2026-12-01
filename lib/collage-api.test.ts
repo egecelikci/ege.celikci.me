@@ -39,3 +39,9 @@ test("a dangling key or a broken escape is rejected", () => {
   assert.equal(parse("/api/collage-proxy/cover/mbid"), null);
   assert.equal(parse("/api/collage-proxy/cover/mbid/%E0%A4%A"), null);
 });
+
+test("route-spoofing source params, empty segments, and unrelated prefixes are rejected", () => {
+  assert.equal(parse("/api/collage-proxy/cover/source/lb"), null);
+  assert.equal(parse("/api/collage-proxy/cover/mbid//x"), null);
+  assert.equal(parse("/api/collage-proxy-other/lb/user/x"), null);
+});

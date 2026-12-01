@@ -1,13 +1,8 @@
 /**
  * Background compositor for the collage, in TypeScript.
  *
- * This is the same separable mesh the wasm crate computes: the Gaussian splat
- * `exp(-(dx² + dy²) · 5)` factors into one column table and one row table, so the
- * per-pixel work is a handful of multiply-adds. Everything after the mesh — glass,
- * velvet, silver, terminal, vignette, darken, grain — is per-pixel arithmetic.
- *
- * Kept dependency-free and allocation-free in the hot loop so it can be compared
- * against the wasm build on equal terms.
+ * The Gaussian splat `exp(-(dx² + dy²) · 5)` factors into one column table and one row table, so the per-pixel work is a handful of multiply-adds.
+ * Everything after the mesh — glass, velvet, silver, terminal, vignette, darken, grain — is per-pixel arithmetic.
  */
 
 /** Background palettes, in the order the worker and the kernel agree on. */
@@ -71,7 +66,8 @@ export function renderBackground(input: BackgroundInput): boolean {
   const invH = 1 / height;
   const aspect = width / height;
   const blockCols = (width >> 3) + 1;
-  const mesh = bgMode !== BG_MODE.thermal && bgMode !== BG_MODE.dark;
+  const mesh =
+    auraIntensity > 0 && bgMode !== BG_MODE.thermal && bgMode !== BG_MODE.dark;
 
   let colWeight: Float32Array | undefined;
   let colTotal: Float32Array | undefined;
@@ -129,11 +125,10 @@ export function renderBackground(input: BackgroundInput): boolean {
     }
   }
 
-  // Thermal's blocky blend derives its mesh indices from x and y alone. V8 cannot hoist the
-  // fract/floor work the way LLVM does for the Rust build, so tabulate it once.
+  // Thermal's blocky blend derives its mesh indices from x and y alone, so tabulate them once outside the pixel loop.
   let thermalRows: Float32Array | undefined;
   let thermalCols: Float32Array | undefined;
-  if (bgMode === BG_MODE.thermal) {
+  if (bgMode === BG_MODE.thermal && auraIntensity > 0) {
     thermalRows = new Float32Array(height * 3);
     for (let y = 0; y < height; y++) {
       const rowF = y * invH * (meshRows - 1);
@@ -180,7 +175,7 @@ export function renderBackground(input: BackgroundInput): boolean {
       let g = BG_G;
       let b = BG_B;
 
-      if (bgMode !== BG_MODE.dark) {
+      if (fade > 0 && bgMode !== BG_MODE.dark) {
         if (bgMode === BG_MODE.thermal) {
           const rowAt = y * 3;
           const colAt = x * 3;
@@ -286,13 +281,15 @@ export function renderBackground(input: BackgroundInput): boolean {
       }
 
       const noise =
-        bgMode === BG_MODE.terminal
-          ? scanlineNoise
-          : bgMode === BG_MODE.thermal
-            ? (wangHashPositive(y * width + x) ? 0.4 : -0.4) * grainMul
-            : bgMode === BG_MODE.silver
-              ? wangHash((y >> 3) * blockCols + (x >> 3)) * grainMul
-              : wangHash(y * width + x) * grainMul;
+        grainMul === 0
+          ? 0
+          : bgMode === BG_MODE.terminal
+            ? scanlineNoise
+            : bgMode === BG_MODE.thermal
+              ? (wangHashPositive(y * width + x) ? 0.4 : -0.4) * grainMul
+              : bgMode === BG_MODE.silver
+                ? wangHash((y >> 3) * blockCols + (x >> 3)) * grainMul
+                : wangHash(y * width + x) * grainMul;
 
       const at = (y * width + x) * 4;
       data[at] = clamp(r + noise);

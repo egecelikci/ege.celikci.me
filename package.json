@@ -9,7 +9,7 @@
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
     "check": "tsc -p .",
-    "test": "node --test lib/ plugins/ jobs/ src/assets/scripts/ tools/",
+    "test": "node --test lib/ plugins/ jobs/ platform/ src/assets/scripts/ tools/",
     "test:e2e": "MODE=development lume build && playwright test -c e2e",
     "smoke:collage": "node tools/smoke-collage-proxy.ts",
     "ci": "pnpm run fmt:check && pnpm run lint && pnpm run check && pnpm run test",

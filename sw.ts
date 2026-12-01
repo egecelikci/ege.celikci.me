@@ -78,12 +78,25 @@ const serwist = new Serwist({
       }),
     },
     {
+      matcher: ({ url }) => url.pathname.startsWith(`${COLLAGE_API}/font/`),
+      handler: new CacheFirst({
+        cacheName: "collage-fonts-v1",
+        plugins: [
+          onlyContentTypes("font/"),
+          new ExpirationPlugin({
+            maxEntries: 30,
+            maxAgeSeconds: 365 * 24 * 60 * 60,
+          }),
+        ],
+      }),
+    },
+    {
       matcher: ({ url }) => url.pathname.startsWith(`${COLLAGE_API}/`),
       handler: new NetworkFirst({
         cacheName: "collage-api-v2",
         networkTimeoutSeconds: 5,
         plugins: [
-          onlyContentTypes("application/json", "font/"),
+          onlyContentTypes("application/json"),
           new ExpirationPlugin({
             maxEntries: 20,
             maxAgeSeconds: 60 * 60,
