@@ -1,8 +1,11 @@
+import { join } from "node:path";
+import { loadState, saveState, StateError } from "../../lib/cache.ts";
 import { HttpClient } from "../../lib/fetch-base.ts";
 import { onColor } from "../../lib/motif.ts";
 import { MOTIF_SHA } from "../../_config/metadata.ts";
 
 const SPEC_URL = `https://cdn.jsdelivr.net/gh/egecelikci/motif@${MOTIF_SHA}/spec/palette.json`;
+const CACHE_FILE = join(process.cwd(), "_cache", `motif-${MOTIF_SHA}.json`);
 
 type Scheme = "light" | "dark";
 
@@ -32,9 +35,17 @@ const httpClient = new HttpClient({
   userAgent: "ege.celikci.me/1.0",
 });
 
-/** Pinned commit, so the Web Cache entry never goes stale; a cold build without network fails loudly rather than rendering a half-empty style guide. */
-const spec = await httpClient.fetch<Spec>(SPEC_URL);
+let cached: Spec | null = null;
+try {
+  cached = await loadState<Spec | null>(CACHE_FILE, null);
+} catch (error) {
+  if (!(error instanceof StateError)) throw error;
+}
+
+/** Pinned commit, so the `_cache` entry never goes stale; a cold build without network fails loudly rather than rendering a half-empty style guide. */
+const spec = cached ?? (await httpClient.fetch<Spec>(SPEC_URL));
 if (!spec) throw new Error(`motif: failed to load ${SPEC_URL}`);
+if (!cached) await saveState(CACHE_FILE, spec);
 
 /**
  * The sets that are worth one row per token, in spec order. `base` is the flat token list every target ships; `hues` and `terminal` live one level down, per scheme, and are described as a whole rather than token by token.

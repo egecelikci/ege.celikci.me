@@ -28,7 +28,7 @@ const USER_AGENT = "ege.celikci.me/1.0 (ege@celikci.me)";
 /**
  * Fetch one page straight from the network.
  *
- * The HTTP client's on-disk cache is skipped on purpose: it would replay a stale page forever and store the token in its URL.
+ * Fetches directly so the token stays out of shared HTTP wrappers and retry logs.
  */
 function pageFetcher(token: string, domain: string): FetchPage {
   return async (params) => {
