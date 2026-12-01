@@ -45,6 +45,36 @@
     }
   }
 
+  .input-inline {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--color-primary);
+    background-color: var(--color-surface-subtle);
+    border: 0;
+    border-bottom: 1.5px solid var(--color-primary-muted);
+    border-radius: 0.25rem 0.25rem 0 0;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+
+    &::placeholder {
+      color: var(--color-text-dim);
+    }
+
+    &:focus {
+      outline: none;
+      border-bottom-color: var(--color-primary);
+      background-color: var(--color-surface);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
   select::-webkit-scrollbar {
     width: 6px;
 

@@ -1,6 +1,6 @@
 ---
 title: collage
-description: "generate album collages from ListenBrainz or Last.fm"
+description: "generate album collages from ListenBrainz"
 prose: false
 ---
 
@@ -9,383 +9,187 @@ prose: false
   data-collage-tool
   data-default-username="{{ author.username }}"
 >
+  {{
+    await comp.base.Callout({
+      variant: "info",
+      classes: "collage-tool__notice",
+      content: "Last.fm support was removed after [Last.fm began requiring Pro for API keys](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030). This generator now uses ListenBrainz.",
+    }) |> safe
+  }}
+
   <div class="collage-tool__layout">
     <div class="collage-tool__controls">
-      <div class="collage-tool__panel">
-        <div class="collage-tool__blob collage-tool__blob--primary"></div>
-        <div class="collage-tool__blob collage-tool__blob--secondary"></div>
-        <div class="collage-tool__section">
+      <div class="collage-tool__field">
+        <label for="username" class="collage-tool__field-label"
+        >ListenBrainz username</label>
+        <input
+          type="text"
+          id="username"
+          class="input-inline"
+          value="{{ author.username }}"
+          placeholder="username"
+        />
+      </div>
+
+      {{
+        await comp.ui.SectionHeader({
+          title: "options",
+          level: 2,
+          classes: "collage-tool__section-header",
+        }) |> safe
+      }}
+
+      <div class="collage-tool__ledger">
+        <label class="collage-tool__row" for="period">
+          <span class="collage-tool__row-label">time period</span>
+          <select id="period" class="input-inline collage-tool__row-select">
+            <option value="this_week" selected>this week</option>
+            <option value="this_month">this month</option>
+            <option value="this_year">this year</option>
+            <option value="week">last week</option>
+            <option value="month">last month</option>
+            <option value="quarter">last quarter</option>
+            <option value="half_yearly">last half year</option>
+            <option value="year">last year</option>
+            <option value="all_time">all time</option>
+          </select>
+        </label>
+
+        <label class="collage-tool__row" for="bg-mode">
+          <span class="collage-tool__row-label">style</span>
+          <select id="bg-mode" class="input-inline collage-tool__row-select">
+            <option value="aura" selected>aura</option>
+            <option value="silver">silver</option>
+            <option value="velvet">velvet</option>
+            <option value="terminal">terminal</option>
+            <option value="thermal">thermal</option>
+            <option value="dark">dark</option>
+          </select>
+        </label>
+
+        <label class="collage-tool__row" for="grid-size">
+          <span class="collage-tool__row-label">grid</span>
+          <select id="grid-size" class="input-inline collage-tool__row-select">
+            <option value="3x3" selected>3×3</option>
+            <option value="4x4">4×4</option>
+            <option value="5x5">5×5</option>
+          </select>
+        </label>
+
+        <label class="collage-tool__row" for="text-case">
+          <span class="collage-tool__row-label">text case</span>
+          <select id="text-case" class="input-inline collage-tool__row-select">
+            <option value="none" selected>original</option>
+            <option value="upper">UPPERCASE</option>
+            <option value="lower">lowercase</option>
+          </select>
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">film grain</span>
+          <input type="checkbox" id="grain" checked class="checkbox-base" />
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">frosted glass</span>
+          <input type="checkbox" id="glass" class="checkbox-base" />
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">dim bottom list</span>
+          <input type="checkbox" id="darken-bottom" class="checkbox-base" />
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">skip missing covers</span>
+          <input
+            type="checkbox"
+            id="skip-missing"
+            checked
+            class="checkbox-base"
+          />
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">display listen counts</span>
+          <input type="checkbox" id="show-counts" class="checkbox-base" />
+        </label>
+
+        <label class="collage-tool__row">
+          <span class="collage-tool__row-label">show website name</span>
+          <input type="checkbox" id="show-site" checked class="checkbox-base" />
+        </label>
+      </div>
+
+      <details class="collage-tool__details">
+        <summary class="collage-tool__summary">
+          <span>advanced</span>
+          {{
+            await comp.base.Icon({
+              name: "chevron-down",
+              classes: "collage-tool__chevron",
+            }) |> safe
+          }}
+        </summary>
+
+        <div class="collage-tool__advanced">
           <div class="collage-tool__field">
-            <label class="collage-tool__label">Service</label>
-            <div class="collage-tool__source-grid">
-              <button
-                type="button"
-                id="source-lb"
-                class="collage-tool__source"
-                aria-label="Use ListenBrainz"
-              >
-                {{ comp.base.Icon({ name: "brain-circuit" }) |> safe }}
-                <span>ListenBrainz</span>
-              </button>
-              <button
-                type="button"
-                id="source-lfm"
-                class="collage-tool__source"
-                aria-label="Use Last.fm"
-              >
-                {{ comp.base.Icon({ name: "music" }) |> safe }}
-                <span>Last.fm</span>
-              </button>
-            </div>
+            <label for="font-family" class="collage-tool__field-label">
+              custom font (<a
+                href="https://fonts.google.com/"
+                class="collage-tool__link"
+              >Google Fonts</a>)
+            </label>
+            <input
+              type="text"
+              id="font-family"
+              placeholder="DM Sans"
+              class="input-inline"
+            />
           </div>
+
           <div class="collage-tool__field">
-            <label for="username" class="collage-tool__label">Username</label>
-            <div
-              class="collage-tool__input-wrap collage-tool__input-wrap--icon">
-              <input
-                type="text"
-                id="username"
-                placeholder="Enter your username"
-                class="input-base input-focus collage-tool__input"
-                value="{{ author.username }}"
-                aria-describedby="username-hint"
-              />
-              {{
-                comp.base.Icon({
-                  name: "at-sign",
-                  classes:
-                    "collage-tool__input-icon",
-                }) |> safe
-              }}
+            <div class="collage-tool__field-row">
+              <label for="footer-text" class="collage-tool__field-label"
+              >footer text</label>
+              <label class="collage-tool__auto-toggle">
+                <input
+                  type="checkbox"
+                  id="footer-auto"
+                  checked
+                  class="checkbox-base collage-tool__checkbox-sm"
+                />
+                <span>auto</span>
+              </label>
             </div>
-            <p id="username-hint" class="collage-tool__hint">
-              Your username on the selected service
+            <input
+              type="text"
+              id="footer-text"
+              placeholder="Custom footer text"
+              class="input-inline"
+              disabled
+            />
+          </div>
+
+          <div class="collage-tool__field">
+            <label for="aliases" class="collage-tool__field-label"
+            >artist aliases</label>
+            <textarea
+              id="aliases"
+              placeholder="Ye -> Kanye West"
+              rows="2"
+              class="input-inline"
+              aria-describedby="aliases-hint"
+            ></textarea>
+            <p id="aliases-hint" class="collage-tool__hint">
+              one per line (old -&gt; new)
             </p>
           </div>
         </div>
-
-        <div class="collage-tool__divider"></div>
-        <div class="collage-tool__section">
-          <details class="collage-tool__details" open>
-            <summary class="collage-tool__summary">
-              <span>Appearance</span>
-              {{
-                comp.base.Icon({
-                  name: "chevron-down",
-                  classes: "collage-tool__chevron",
-                }) |> safe
-              }}
-            </summary>
-
-            <div class="collage-tool__section">
-              <div class="collage-tool__field">
-                <div class="collage-tool__field">
-                  <label for="period" class="collage-tool__label"
-                  >Time Period</label>
-                  <div class="collage-tool__select-wrap">
-                    <select
-                      id="period"
-                      class="input-base input-focus collage-tool__select"
-                      aria-label="Select time period"
-                    >
-                    </select>
-                    {{
-                      comp.base.Icon({
-                        name: "chevron-down",
-                        classes: "collage-tool__select-icon",
-                      }) |> safe
-                    }}
-                  </div>
-                </div>
-                <div class="collage-tool__field">
-                  <label for="bg-mode" class="collage-tool__label"
-                  >Style</label>
-                  <div class="collage-tool__select-wrap">
-                    <select
-                      id="bg-mode"
-                      class="input-base input-focus collage-tool__select"
-                      aria-label="Select visual style"
-                    >
-                      <option value="aura" selected>Aura</option>
-                      <option value="silver">Silver</option>
-                      <option value="velvet">Velvet</option>
-                      <option value="terminal">Terminal</option>
-                      <option value="thermal">Thermal</option>
-                      <option value="dark">Dark</option>
-                    </select>
-                    {{
-                      comp.base.Icon({
-                        name: "sparkles",
-                        classes: "collage-tool__select-icon",
-                      }) |> safe
-                    }}
-                  </div>
-                </div>
-                <div class="collage-tool__field">
-                  <label for="grid-size" class="collage-tool__label"
-                  >Grid Layout</label>
-                  <div class="collage-tool__select-wrap">
-                    <select
-                      id="grid-size"
-                      class="input-base input-focus collage-tool__select"
-                      aria-label="Select grid size"
-                    >
-                      <option value="3x3" selected>3×3</option>
-                      <option value="4x4">4×4</option>
-                      <option value="5x5">5×5</option>
-                    </select>
-                    {{
-                      comp.base.Icon({
-                        name: "grid-3x3",
-                        classes: "collage-tool__select-icon",
-                      }) |> safe
-                    }}
-                  </div>
-                </div>
-                <div class="collage-tool__field">
-                  <label for="text-case" class="collage-tool__label"
-                  >Text Style</label>
-                  <div class="collage-tool__select-wrap">
-                    <select
-                      id="text-case"
-                      class="input-base input-focus collage-tool__select"
-                      aria-label="Select text casing"
-                    >
-                      <option value="none" selected>Original</option>
-                      <option value="upper">UPPERCASE</option>
-                      <option value="lower">lowercase</option>
-                    </select>
-                    {{
-                      comp.base.Icon({
-                        name: "type",
-                        classes: "collage-tool__select-icon",
-                      }) |> safe
-                    }}
-                  </div>
-                </div>
-              </div>
-              <div class="collage-tool__field">
-                <div class="collage-tool__field-row">
-                  <span class="collage-tool__label">Effects</span>
-                </div>
-                <div class="collage-tool__toggle-grid">
-                  <label class="collage-tool__toggle">
-                    <input
-                      type="checkbox"
-                      id="grain"
-                      checked
-                      class="checkbox-base"
-                      aria-label="Enable film grain effect"
-                    >
-                    <span class="collage-tool__toggle-text">
-                      <span class="collage-tool__toggle-title">Grain</span>
-                      <span
-                        class="collage-tool__toggle-desc">Film texture</span>
-                    </span>
-                  </label>
-                  <label class="collage-tool__toggle">
-                    <input
-                      type="checkbox"
-                      id="glass"
-                      class="checkbox-base"
-                      aria-label="Enable glass effect"
-                    >
-                    <span class="collage-tool__toggle-text">
-                      <span class="collage-tool__toggle-title">Glass</span>
-                      <span class="collage-tool__toggle-desc"
-                      >Frosted overlay</span>
-                    </span>
-                  </label>
-                </div>
-                <label class="collage-tool__toggle">
-                  <input
-                    type="checkbox"
-                    id="darken-bottom"
-                    class="checkbox-base"
-                    aria-label="Darken bottom section"
-                  >
-                  <span class="collage-tool__toggle-text">
-                    <span class="collage-tool__toggle-title">Dim Bottom</span>
-                    <span class="collage-tool__toggle-desc"
-                    >Darker album list area</span>
-                  </span>
-                </label>
-              </div>
-            </div>
-          </details>
-        </div>
-
-        <div class="collage-tool__divider"></div>
-        <div class="collage-tool__section">
-          <details class="collage-tool__details" open>
-            <summary class="collage-tool__summary">
-              <span>Content Options</span>
-              {{
-                comp.base.Icon({
-                  name: "chevron-down",
-                  classes: "collage-tool__chevron",
-                }) |> safe
-              }}
-            </summary>
-
-            <div class="collage-tool__section">
-              <label class="collage-tool__toggle collage-tool__toggle--row">
-                <span class="collage-tool__toggle-body">
-                  {{
-                    comp.base.Icon({
-                      name: "image-off",
-                      classes: "collage-tool__toggle-icon",
-                    }) |> safe
-                  }}
-                  <span class="collage-tool__toggle-text">
-                    <span class="collage-tool__toggle-title"
-                    >Skip missing cover art</span>
-                    <span class="collage-tool__toggle-desc"
-                    >Hide albums without covers</span>
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  id="skip-missing"
-                  checked
-                  class="checkbox-base"
-                  aria-label="Skip albums without cover art"
-                >
-              </label>
-
-              <label class="collage-tool__toggle collage-tool__toggle--row">
-                <span class="collage-tool__toggle-body">
-                  {{
-                    comp.base.Icon({
-                      name: "hash",
-                      classes: "collage-tool__toggle-icon",
-                    }) |> safe
-                  }}
-                  <span class="collage-tool__toggle-text">
-                    <span class="collage-tool__toggle-title"
-                    >Display listen counts</span>
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  id="show-counts"
-                  class="checkbox-base"
-                  aria-label="Show play counts"
-                >
-              </label>
-
-              <label class="collage-tool__toggle collage-tool__toggle--row">
-                <span class="collage-tool__toggle-body">
-                  {{
-                    comp.base.Icon({
-                      name: "globe",
-                      classes: "collage-tool__toggle-icon",
-                    }) |> safe
-                  }}
-                  <span class="collage-tool__toggle-text">
-                    <span class="collage-tool__toggle-title"
-                    >Show website name</span>
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  id="show-site"
-                  checked
-                  class="checkbox-base"
-                  aria-label="Show site name in footer"
-                >
-              </label>
-            </div>
-          </details>
-        </div>
-        <div class="collage-tool__divider"></div>
-        <div class="collage-tool__section">
-          <details class="collage-tool__details">
-            <summary class="collage-tool__summary">
-              <span>Advanced Options</span>
-              {{
-                comp.base.Icon({
-                  name: "chevron-down",
-                  classes: "collage-tool__chevron",
-                }) |> safe
-              }}
-            </summary>
-
-            <div class="collage-tool__section">
-              <div class="collage-tool__field">
-                <label for="font-family" class="collage-tool__label"
-                >Custom Font</label>
-                <div class="collage-tool__input-wrap">
-                  <input
-                    type="text"
-                    id="font-family"
-                    placeholder="DM Sans"
-                    class="input-base input-focus collage-tool__input"
-                  />
-                </div>
-                {{
-                  set calloutText = "Enter a font name from [Google Fonts](https://fonts.google.com/)"
-                }}
-
-                {{
-                  comp.base.Callout({
-                    variant: "action",
-                    icon: "badge-info",
-                    content: calloutText,
-                  }) |> safe
-                }}
-              </div>
-              <div class="collage-tool__field">
-                <div class="collage-tool__field-row">
-                  <label for="footer-text" class="collage-tool__label"
-                  >Footer Text</label>
-                  <label class="collage-tool__auto-toggle">
-                    <input
-                      type="checkbox"
-                      id="footer-auto"
-                      checked
-                      class="checkbox-base collage-tool__checkbox-sm"
-                      aria-label="Use automatic footer text"
-                    >
-                    <span class="collage-tool__auto-label"
-                    >Auto-generate</span>
-                  </label>
-                </div>
-                <input
-                  type="text"
-                  id="footer-text"
-                  placeholder="Custom footer text"
-                  class="input-base input-focus collage-tool__input"
-                  disabled
-                  aria-describedby="footer-hint"
-                />
-                <p id="footer-hint" class="collage-tool__hint">
-                  Leave empty to use automatic text based on period
-                </p>
-              </div>
-              <div class="collage-tool__field">
-                <label for="aliases" class="collage-tool__label"
-                >Artist Aliases</label>
-                <textarea
-                  id="aliases"
-                  placeholder="Ye -> Kanye West"
-                  rows="3"
-                  class="input-base input-focus collage-tool__input collage-tool__textarea"
-                  aria-describedby="aliases-hint"
-                ></textarea>
-                <p id="aliases-hint" class="collage-tool__hint">
-                  Merge artists with different names (one per line)
-                </p>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
+      </details>
     </div>
-    <div
-      id="preview-wrapper"
-      class="collage-tool__preview"
-    >
+
+    <div id="preview-wrapper" class="collage-tool__preview">
       <div class="collage-tool__frame">
         <canvas
           id="collage-canvas"
@@ -395,78 +199,64 @@ prose: false
           role="img"
           aria-label="Generated album collage preview"
         ></canvas>
-        <div class="collage-tool__overlay">
-          <div class="collage-tool__dimensions">
-            {{ comp.base.Icon({ name: "maximize", classes: "" }) |> safe }}
-            <span class="collage-tool__dimension-text">1080 × 1920</span>
-          </div>
+        <div id="canvas-loader" class="collage-tool__loader">
+          {{
+            await comp.base.Icon({
+              name: "loader-circle",
+              classes:
+                "w-4 h-4 animate-spin-smart text-primary collage-tool__spinner",
+            }) |> safe
+          }}
+          <span
+            id="status-text"
+            class="collage-tool__status"
+            role="status"
+            aria-live="polite"
+          >initializing…</span>
         </div>
-        <div
-          id="canvas-loader"
-          class="collage-tool__loader"
-        >
-          <div class="collage-tool__loader-inner">
-            <div class="collage-tool__spinner"></div>
-            <div class="collage-tool__status-wrap">
-              <span
-                id="status-text"
-                class="collage-tool__status"
-              >initializing…</span>
-            </div>
-          </div>
-        </div>
-        <div
-          id="empty-state"
-          class="collage-tool__empty"
-        >
+        <div id="empty-state" class="collage-tool__empty">
           {{
             await comp.base.EmptyState({
               icon: "image",
-              title: "Ready to Create",
-              description: "Enter your username to generate your collage",
+              title: "no collage yet",
+              description: "enter a ListenBrainz username to generate",
               size: "sm",
             }) |> safe
           }}
         </div>
       </div>
-      <div class="collage-tool__actions">
-        <div id="result-actions" class="collage-tool__action-grid">
-          <button
-            type="button"
-            id="download-btn"
-            class="btn-minimal collage-tool__btn"
-            aria-label="Download collage as JPG"
-            disabled
-          >
-            {{
-              comp.base.Icon({
-                name: "download",
-                classes: "",
-              }) |> safe
-            }}
-            <span class="typography-label">Download</span>
-          </button>
-          <button
-            type="button"
-            id="share-btn"
-            class="btn-minimal collage-tool__btn"
-            aria-label="Share collage"
-            disabled
-          >
-            {{
-              comp.base.Icon({
-                name: "share-2",
-                classes: "",
-              }) |> safe
-            }}
-            <span class="typography-label">Share</span>
-          </button>
-        </div>
 
-        <div class="collage-tool__action-hint">
-          {{ comp.base.Icon({ name: "info", classes: "" }) |> safe }}
-          <span>Changes auto-save and regenerate your collage</span>
-        </div>
+      <div class="collage-tool__actions">
+        <button
+          type="button"
+          id="download-btn"
+          class="btn-minimal collage-tool__btn"
+          aria-label="Download collage as JPG"
+          disabled
+        >
+          {{
+            await comp.base.Icon({
+              name: "download",
+              classes: "w-3.5 h-3.5",
+            }) |> safe
+          }}
+          <span>download</span>
+        </button>
+        <button
+          type="button"
+          id="share-btn"
+          class="btn-minimal collage-tool__btn"
+          aria-label="Share collage"
+          disabled
+        >
+          {{
+            await comp.base.Icon({
+              name: "share-2",
+              classes: "w-3.5 h-3.5",
+            }) |> safe
+          }}
+          <span>share</span>
+        </button>
       </div>
     </div>
   </div>
