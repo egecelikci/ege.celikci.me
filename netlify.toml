@@ -67,6 +67,18 @@ for = "/sitemap.xsl"
 [headers.values]
 Content-Type = "application/xslt+xml; charset=utf-8"
 
+# Signing material: fetched to be fed to `ssh-keygen -Y verify`, so serve bytes — not text a browser
+# renders, and not `application/pgp-signature`, which these are not.
+[[headers]]
+for = "/allowed_signers"
+[headers.values]
+Content-Type = "application/octet-stream"
+
+[[headers]]
+for = "/allowed_signers.sig"
+[headers.values]
+Content-Type = "application/octet-stream"
+
 [[headers]]
 for = "/manifest.json"
 [headers.values]
