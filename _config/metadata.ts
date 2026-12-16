@@ -46,10 +46,10 @@ export const author = {
       username: MATRIX_USER,
       homeserver: MATRIX_HOST,
       devices: [
-        { name: "Element Desktop", id: "F0xxKVPj64" },
+        { name: "Element", id: "BqCwWqpgH6" },
         {
-          name: "Element X Android",
-          id: "+Zzdv2gXqVcZWldRyG+jamEeQG5aj0NB/0eUtgzCICA",
+          name: "Element X",
+          id: "3ozVvWGeJx",
         },
       ],
     },
