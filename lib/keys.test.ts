@@ -21,9 +21,10 @@ const PUBLISHED = [
   "SHA256:7CD4pY88l2RPQqhjQqXJ08JSxa/oscCMzp/pG7whClY", // bilgisayar, signing
   "SHA256:ib7FCqCTFCAbsqZMh2f/HO0oAEVuhUN14AnkYSwbkz0", // telefon, authentication
   "SHA256:jxjLBvJOoot2eFpcwjjD8uyolNQjWwWEJhKzrmN95ew", // telefon, signing
-  "SHA256:CvKRFMAOAW9ezcvVucEZUckg24Cu9VXvO+Xf20ZLJRc", // sunucu, authentication
-  "SHA256:nX5UW7ppJ0ZxjVSU2zjz5mTks/Pv4GxfDJYDcLcGy5Y", // sunucu, signing
+  "SHA256:W+kJ4PXAbhBCY0oWsC3p2SBRd6V3n0T6PiJWqHZTwHU", // sunucu, authentication
+  "SHA256:ZcM7eAATrbS6yAXVFRv4zl6LWJ3cAPK+oh5cDO5t5P4", // sunucu, signing
   "SHA256:vTcqXW1b3WaQYtLRhr5MBH1MoCWfivG/pcRKOhvHdOg", // bilgisayar, signing, retired
+  "SHA256:nX5UW7ppJ0ZxjVSU2zjz5mTks/Pv4GxfDJYDcLcGy5Y", // sunucu, signing, retired
 ];
 
 /** Whether `ssh-keygen` is on PATH; a machine without OpenSSH cannot check a signature. */
@@ -48,7 +49,7 @@ test("expiry sits between the principal and the key, where OpenSSH reads it", ()
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"));
 
-  assert.equal(entries.length, 4);
+  assert.equal(entries.length, 5);
   for (const entry of entries) {
     const fields = entry.split(" ");
     assert.equal(fields[0], principal);

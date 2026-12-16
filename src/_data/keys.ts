@@ -40,13 +40,13 @@ export const keys: readonly MachineKey[] = [
     machine: "sunucu",
     purpose: "authentication",
     publicKey:
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGJ3iPNPzCSddajaXFK/eEGd/uuzzTD0W0e8JB+L0aI",
+      "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBADKTUD0U3R+QE0IOZ9i2rDrvNSJJJAYSfIJSvEpdkK8yWDDSy0Ud7ObC/eRrPv0n3jrs3S4AUsr8Ih5nU/FMw5aQABiJf8J16UGeHjHDhRl2aw1fBlOmtPTMTCVtzpHNbmWFNAnYAADoPurkqqP1WlK6dbw9aFfoaKkNDETA+RXXUc3nw==",
   },
   {
     machine: "sunucu",
     purpose: "signing",
     publicKey:
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li",
+      "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAHXRc95Ti9cNKSVnuGlmgk0s63HCrxRUpYUFZHaLlBmiDUk3UjkV4rxaAfnCXg0Cy2V3fBLneA9X5BncB3rH0OWzQGAdBj6XJtwpAd8qcswLsajudpNVKeSPPOkuBipBas8F//NsAibu1JPCO9INeSrAWkuCBw4nSyOLS9MNhZ9IGrhjQ==",
   },
   {
     // Replaced in the 2026 rotation; commits it signed before this stay verified on every forge that reads this list.
@@ -55,6 +55,14 @@ export const keys: readonly MachineKey[] = [
     publicKey:
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFThAK4bQKmz31+wv5lAK5BF1QLf0CT/qhr30iPtmiGT",
     validBefore: "20261215000000Z",
+  },
+  {
+    // Superseded by sunucu's P-521 signing key in the 2026-12 rotation; the ed25519 key signed the handover commit.
+    machine: "sunucu",
+    purpose: "signing",
+    publicKey:
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li",
+    validBefore: "20261217000000Z",
   },
 ];
 
