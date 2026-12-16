@@ -20,30 +20,32 @@ age1vryy7ntgdxrvr4lcevvhqr78yp4wpud42ahcdn0ah7ggtuqxfymq9hw07s
 
 ### signing
 
-This info is also available at [Forgejo](https://{{ git.host }}/{{ author.username }}/{{ author.username }}), [Codeberg](https://codeberg.org/{{ author.username }}/{{ author.username }}), [GitHub](https://github.com/{{ author.username }}/{{ author.username }}) & [sourcehut](https://git.sr.ht/~{{ author.username }}/{{ author.username }}). All four repositories should be identical and show commits signed with one of the keys below.
+[`allowed_signers`](/allowed_signers) lists the keys below in the form `ssh-keygen -Y verify` reads, and [`allowed_signers.sig`](/allowed_signers.sig) is a signature over that exact file, made with one of them:
 
-#### public signing key of bilgisayar
-
-```text
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFThAK4bQKmz31+wv5lAK5BF1QLf0CT/qhr30iPtmiGT
-SHA256:vTcqXW1b3WaQYtLRhr5MBH1MoCWfivG/pcRKOhvHdOg
+```sh
+ssh-keygen -Y verify -f allowed_signers -I {{ keys.principal }} -n "allowed signers" -s allowed_signers.sig <allowed_signers
 ```
 
-#### public signing key of telefon
+A good signature means the file has not changed since I signed it. It cannot mean these are my keys — for that, compare a fingerprint below with a copy you already trust.
+
+{{ for key of keys.signing }}
+#### public signing key of {{ key.machine }}
 
 ```text
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3
-SHA256:jxjLBvJOoot2eFpcwjjD8uyolNQjWwWEJhKzrmN95ew
+{{ key.publicKey }}
+{{ key.fingerprint }}
 ```
+{{ /for }}
 
-#### public signing key of sunucu
+#### withdrawn keys
 
-```text
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li
-SHA256:nX5UW7ppJ0ZxjVSU2zjz5mTks/Pv4GxfDJYDcLcGy5Y
-```
+A withdrawn key keeps a `valid-before` timestamp: what it signed before then still verifies, anything after does not.
 
-For the HTML page, you can [clone the site source](https://{{ git.host }}/{{ author.username }}/{{ site.host }}) and verify the commit history for the [`./src{{ page.src.path }}{{ page.src.ext }}`](https://{{ git.host }}/{{ author.username }}/{{ site.host }}/src/branch/main/src{{ page.src.path }}{{ page.src.ext }}) file.
+{{ for key of keys.retired }}
+- `{{ key.machine }}`, valid before `{{ key.validBefore }}`: `{{ key.fingerprint }}`
+{{ /for }}
+
+The same keys and their commits are at [Forgejo](https://{{ git.host }}/{{ author.username }}/{{ author.username }}), [Codeberg](https://codeberg.org/{{ author.username }}/{{ author.username }}), [GitHub](https://github.com/{{ author.username }}/{{ author.username }}) and [sourcehut](https://git.sr.ht/~{{ author.username }}/{{ author.username }}); the [site source](https://{{ git.host }}/{{ author.username }}/{{ site.host }}/src/branch/main/src/allowed_signers) has the file's own history.
 
 ## Matrix
 

@@ -89,6 +89,9 @@ export default function () {
       .add("assets/tiles")
       .add("sitemap.xsl")
       .add("speculation-rules.json")
+      /* Read at the bare path, and the signature covers their exact bytes, so neither may be processed. */
+      .add("allowed_signers")
+      .add("allowed_signers.sig")
       .add("assets/scripts/main.ts")
       .add("assets/scripts/collage-worker.ts")
       .add("assets/styles/site.scss")
