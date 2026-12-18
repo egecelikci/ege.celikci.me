@@ -28,13 +28,13 @@ export const keys: readonly MachineKey[] = [
     machine: "telefon",
     purpose: "authentication",
     publicKey:
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLDNi3uml+sIXth4B9rQslnqW3gc+yi6HesuveBisVs",
+      "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAHnuKW4j6jxZP6Fcc9HECQJngez3EXYwE7nY024iHZA6Vpb3LTnz367LSDIzoawT7EJlPXushvM5e6EzxJhfTUuRQHyqpf4oILHAQOa2iuaUHHglmR0JR6A0nBJWr/BcUqAlIolPkO6tekOtpmrliKnQBnFWMlFGglwS6+EJKN7rYYmWA==",
   },
   {
     machine: "telefon",
     purpose: "signing",
     publicKey:
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3",
+      "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAAVTnvQbUvbznPTVBTSt2XqyQq0IWKSVJNT9tgpXlSrSW5tx4u6qQEMeRUQux8VBuZ/zGavEFw/IAp/mtIO9LKnCAFKGtnbg/ouzSdVzO9S0lAsuBcz3wQrhratIbNnrKaEghk7Uud+xSlMAah2NEMfcBTqnoZMouBlBSRUqu//vWac5A==",
   },
   {
     machine: "sunucu",
@@ -63,6 +63,15 @@ export const keys: readonly MachineKey[] = [
     publicKey:
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li",
     validBefore: "20261217000000Z",
+  },
+  {
+    // Replaced by telefon's P-521 signing key in the 2026-12 rotation.
+    // The old ed25519 authentication key stays behind only for OpenWrt.
+    machine: "telefon",
+    purpose: "signing",
+    publicKey:
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3",
+    validBefore: "20261219000000Z",
   },
 ];
 
