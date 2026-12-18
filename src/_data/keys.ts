@@ -49,7 +49,6 @@ export const keys: readonly MachineKey[] = [
       "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAHXRc95Ti9cNKSVnuGlmgk0s63HCrxRUpYUFZHaLlBmiDUk3UjkV4rxaAfnCXg0Cy2V3fBLneA9X5BncB3rH0OWzQGAdBj6XJtwpAd8qcswLsajudpNVKeSPPOkuBipBas8F//NsAibu1JPCO9INeSrAWkuCBw4nSyOLS9MNhZ9IGrhjQ==",
   },
   {
-    // Replaced in the 2026 rotation; commits it signed before this stay verified on every forge that reads this list.
     machine: "bilgisayar",
     purpose: "signing",
     publicKey:
@@ -57,7 +56,6 @@ export const keys: readonly MachineKey[] = [
     validBefore: "20261215000000Z",
   },
   {
-    // Superseded by sunucu's P-521 signing key in the 2026-12 rotation; the ed25519 key signed the handover commit.
     machine: "sunucu",
     purpose: "signing",
     publicKey:
@@ -65,8 +63,6 @@ export const keys: readonly MachineKey[] = [
     validBefore: "20261217000000Z",
   },
   {
-    // Replaced by telefon's P-521 signing key in the 2026-12 rotation.
-    // The old ed25519 authentication key stays behind only for OpenWrt.
     machine: "telefon",
     purpose: "signing",
     publicKey:
