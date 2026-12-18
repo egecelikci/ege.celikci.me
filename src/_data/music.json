@@ -3017,6 +3017,34 @@
         {
           "artist": {
             "country": "US",
+            "disambiguation": "Lil Ugly Mane",
+            "id": "6b6128fe-db87-4f17-beba-fc744ffaf9ac",
+            "name": "Bedwetter",
+            "sort-name": "Bedwetter",
+            "type": "Person",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+          },
+          "joinphrase": "",
+          "name": "Bedwetter"
+        }
+      ],
+      "disambiguation": "",
+      "first-release-date": "2017-01-29",
+      "id": "a8d21b01-f455-4beb-b367-5c2e74d25c42",
+      "imagePath": "/assets/images/covers/colored/a8d21b01-f455-4beb-b367-5c2e74d25c42.webp",
+      "imagePathMono": "/assets/images/covers/monochrome/a8d21b01-f455-4beb-b367-5c2e74d25c42.png",
+      "primary-type": "Album",
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "ratedAt": "Thu, 17 Dec 2026 18:15:55 GMT",
+      "secondary-type-ids": [],
+      "secondary-types": [],
+      "title": "Volume 1: Flick Your Tongue Against Your Teeth and Describe the Present."
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "country": "US",
             "disambiguation": "",
             "id": "70923a5d-d3ba-4ef7-9064-ea5f709aa076",
             "name": "Have a Nice Life",
