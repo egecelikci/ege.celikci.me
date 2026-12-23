@@ -116,7 +116,7 @@ e54a7ec0-bc3c-4fb9-8c8f-afdcd76b736d:
 2a76c9db-fdf0-4a00-83f2-f0611b718024:
   price: "₺300"
   instagram_url: "https://www.instagram.com/p/Dc_cAiysPJw/"
-  ai_poster: true
+  skip_poster: true
 
 0d1f3ed7-deb9-41d7-ba52-5d3da800afe9:
   price: "₺300"

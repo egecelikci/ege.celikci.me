@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import yaml from "@lumeland/core/loaders/yaml.ts";
 import { loadState, saveState, sortObjectKeys } from "../lib/cache.ts";
 import { HttpClient } from "../lib/fetch-base.ts";
 import type { MBEvent, MBRelation, RawIzmirEvents } from "../lib/schemas.ts";
@@ -25,6 +26,7 @@ const CONFIG = {
 
   paths: {
     cacheFile: join(process.cwd(), "src", "_data", "mb_events.json"),
+    eventsMeta: join(process.cwd(), "src", "_data", "events.yml"),
     posters: "src/assets/images/posters",
   },
 } as const;
@@ -59,6 +61,17 @@ class PosterDownloader {
       cachedFile,
     );
     return file ? `/assets/images/posters/${file}` : undefined;
+  }
+
+  /**
+   * Deletes any saved poster for this event from disk.
+   * @param eventId - MusicBrainz event id.
+   */
+  async remove(eventId: string) {
+    const file = localPosterFile([...this.existingPosters], eventId);
+    if (!file) return;
+    await rm(join(CONFIG.paths.posters, file), { force: true });
+    this.existingPosters.delete(file);
   }
 
   /**
@@ -212,6 +225,12 @@ async function syncEvents() {
     RawIzmirEventsSchema,
   );
   const eventsMap = new Map(cachedData.events.map((e) => [e.id, e]));
+  const localEvents = existsSync(CONFIG.paths.eventsMeta)
+    ? ((await yaml(CONFIG.paths.eventsMeta)) as Record<
+        string,
+        { skip_poster?: boolean }
+      >)
+    : {};
 
   console.log("[mb_events] ℹ️ Starting MusicBrainz sync…");
 
@@ -239,6 +258,11 @@ async function syncEvents() {
               b.artist?.id || b.place?.id || b.url?.id || b.label?.id || "";
             return idA.localeCompare(idB) || a.type.localeCompare(b.type);
           });
+        }
+
+        if (localEvents[event.id]?.skip_poster) {
+          await posterDownloader.remove(event.id);
+          return event;
         }
 
         const posterInfo = await fetchEventPosterInfo(httpClient, event.id);

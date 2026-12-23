@@ -190,10 +190,6 @@ export default async function* ({ mb_events, events }: Lume.Data) {
       videoCredits = [];
     }
 
-    if (local.ai_poster) {
-      posterCredits = [{ role: "Artwork", name: "Clanker" }];
-    }
-
     yield {
       url: `/event/${event.id}/`,
       type: "event",

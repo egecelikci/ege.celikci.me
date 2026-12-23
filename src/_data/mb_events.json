@@ -1963,16 +1963,12 @@
       "cancelled": false,
       "disambiguation": "",
       "id": "2a76c9db-fdf0-4a00-83f2-f0611b718024",
-      "imagePath": "/assets/images/posters/2a76c9db-fdf0-4a00-83f2-f0611b718024.jpg",
       "life-span": {
         "begin": "2026-09-11",
         "end": "2026-09-11",
         "ended": true
       },
       "name": "İzmir Undercurrent",
-      "posterSource": "original",
-      "posterThumb": "https://eventartarchive.org/event/2a76c9db-fdf0-4a00-83f2-f0611b718024/46144619375-500.jpg",
-      "posterUrl": "https://eventartarchive.org/event/2a76c9db-fdf0-4a00-83f2-f0611b718024/46144619375.jpg",
       "relations": [
         {
           "artist": {

@@ -9,21 +9,6 @@ export interface PostImage {
   alt: string;
   width?: number;
   height?: number;
-  spoiler?: Spoiler;
-}
-
-/**
- * Spoiler gating a media item behind opt-in reveal.
- */
-export interface Spoiler {
-  /** Short disclosure shown on the cover, e.g. `"food photography"`. */
-  label: string;
-  /** Optional hashtag slug rendered with Tag styling, e.g. `"neverslop"`. */
-  tag?: string;
-  /** Optional lucide icon name for the toggle (default `"eye-off"`). */
-  icon?: string;
-  /** Optional toggle icon while revealed (default `"eye"`, or `"bot-off"` for `"bot"`). */
-  iconAlt?: string;
 }
 
 /**
@@ -123,14 +108,12 @@ export interface ExtractedMedia {
  *
  * Standard `![alt](src)` images are found via the remark AST; the
  * `![alt](src =WxH)` author-size syntax remark cannot parse is caught
- * by a sticky-regex fallback pass. A `{spoiler: label}` suffix directly after
- * an image marks it warned, e.g. `![ramen](/r.jpg){spoiler: food photography}`.
+ * by a sticky-regex fallback pass.
  * Each source offset is claimed once, so one markup image never yields
  * two entries.
  *
  * @param content - Raw note Markdown source.
- * @returns The extracted images in document order and their source ranges
- * (spoiler suffixes included, so stripping removes them from the body).
+ * @returns The extracted images in document order and their source ranges.
  */
 export function extractMediaImages(content: string): ExtractedMedia {
   const tree = parseMarkdown(content);
@@ -189,16 +172,6 @@ export function extractMediaImages(content: string): ExtractedMedia {
     }
 
     i = end;
-  }
-
-  for (const entry of entries) {
-    if (entry.range === null) continue;
-    const suffix = content
-      .slice(entry.range[1])
-      .match(/^[ \t]*\{spoiler:[ \t]*([^}\n]+?)[ \t]*\}/);
-    if (!suffix) continue;
-    entry.image.spoiler = { label: suffix[1].trim() };
-    entry.range[1] += suffix[0].length;
   }
 
   entries.sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));

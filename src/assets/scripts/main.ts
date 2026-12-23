@@ -1,5 +1,3 @@
-import { initSpoiler } from "./common/spoiler.ts";
-
 let loadingPromise: Promise<void> | null = null;
 let isLightboxReady = false;
 
@@ -39,13 +37,6 @@ globalThis.addEventListener(
     if (isLightboxReady) return;
 
     const target = e.target as HTMLElement;
-    /**
-     * Unrevealed spoiler tiles reveal in place; never preload the
-     * lightbox for them (see common/spoiler.ts).
-     */
-    if (target.closest(".media--spoiled:not(.is-revealed)")) {
-      return;
-    }
     const trigger = target.closest(
       "a.lightbox-trigger, .markdown img, [data-lightbox-group] img",
     );
@@ -77,8 +68,6 @@ globalThis.addEventListener(
 );
 
 async function init() {
-  initSpoiler();
-
   document.addEventListener("click", (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>(
       ".video-card[data-embed-src]",

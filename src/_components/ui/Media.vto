@@ -13,9 +13,6 @@
       callers must pass their own, e.g. "(max-width: 48rem) 100vw, 20rem")
     - eager: boolean (default: false; true marks the image(s) as LCP:
       loading eager + fetchpriority high; only for above-fold singles)
-    - spoiler: { label, tag?, icon?, iconAlt? } | null (default: null; veils every
-      tile behind click-to-reveal. Images carrying their own spoiler
-      (note `{spoiler:}` syntax) veil individually regardless)
     - classes: additional classes
 #}}
 
@@ -60,12 +57,10 @@
       {{ set isMore = hasMore && i === count - 1 }}
       {{ set isMoreLink = isMore && it.postUrl }}
       {{ set tileHref = it.postUrl || image.src }}
-      {{ set tileSpoiler = it.spoiler || image.spoiler || null }}
-      {{ set tileEager = isEager && !tileSpoiler }}
 
       <a
         href="{{ tileHref |> url }}"
-        class="media {{ if !isMoreLink }}lightbox-trigger {{ /if }}{{ if isAuto }}media--auto {{ /if }}{{ if isMore }}media--more {{ /if }}{{ if tileSpoiler }}media--spoiled {{ /if }}{{ itemClass }}"
+        class="media {{ if !isMoreLink }}lightbox-trigger {{ /if }}{{ if isAuto }}media--auto {{ /if }}{{ if isMore }}media--more {{ /if }}{{ itemClass }}"
         {{ if isMore }}
           aria-label="View {{ remaining }} more {{ remaining === 1 ? "photo" : "photos" }}"
         {{ else }}
@@ -85,8 +80,8 @@
           image-size
           transform-images="avif webp jpg 640 1280 1920"
           sizes="{{ it.sizes || "(max-width: 48rem) 100vw, 46rem" }}"
-          {{ if !tileEager }}loading="lazy"{{ /if }}
-          {{ if tileEager }}fetchpriority="high"{{ /if }}
+          {{ if !isEager }}loading="lazy"{{ /if }}
+          {{ if isEager }}fetchpriority="high"{{ /if }}
           decoding="async"
           class="media__img"
         />
@@ -106,30 +101,6 @@
           <div class="media-more" aria-hidden="true">
             <span class="media-more__count">+{{ remaining }}</span>
           </div>
-        {{ /if }}
-
-        {{ if tileSpoiler }}
-          {{
-            set veilIcon = tileSpoiler.icon || "eye-off"
-          }}
-          {{
-            await it.comp.base.EmptyState({
-              as: "span",
-              icon: veilIcon,
-              iconAlt: tileSpoiler.iconAlt || (veilIcon === "bot" ? "bot-off" : "eye"),
-              iconClasses: "w-4 h-4",
-              title: tileSpoiler.label,
-              tag: tileSpoiler.tag || null,
-              size: "sm",
-              classes: "spoiler-veil",
-              attributes: {
-                tabindex: "0",
-                role: "button",
-                "aria-expanded": "false",
-                "aria-label": `Show hidden media: ${tileSpoiler.label}`,
-              },
-            }) |> safe
-          }}
         {{ /if }}
       </a>
     {{ /for }}
