@@ -53,7 +53,7 @@ export default function PageFooter({
             <div class="page-footer__activity-row">
               {showInteractions && interactions && (
                 <LinkLine
-                  label="mentions"
+                  label="interactions"
                   items={[
                     {
                       icon: "at-sign",

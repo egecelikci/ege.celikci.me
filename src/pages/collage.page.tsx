@@ -52,7 +52,7 @@ export default function CollagePage() {
           />
 
           <div class="collage-tool__ledger">
-            <label class="collage-tool__row" for="period">
+            <label class="collage-tool__row">
               <span class="collage-tool__row-label">time period</span>
               <select id="period" class="input-inline collage-tool__row-select">
                 <option value="this_week" selected>
@@ -69,7 +69,7 @@ export default function CollagePage() {
               </select>
             </label>
 
-            <label class="collage-tool__row" for="bg-mode">
+            <label class="collage-tool__row">
               <span class="collage-tool__row-label">style</span>
               <select
                 id="bg-mode"
@@ -86,7 +86,7 @@ export default function CollagePage() {
               </select>
             </label>
 
-            <label class="collage-tool__row" for="grid-size">
+            <label class="collage-tool__row">
               <span class="collage-tool__row-label">grid</span>
               <select
                 id="grid-size"
@@ -100,7 +100,7 @@ export default function CollagePage() {
               </select>
             </label>
 
-            <label class="collage-tool__row" for="text-case">
+            <label class="collage-tool__row">
               <span class="collage-tool__row-label">text case</span>
               <select
                 id="text-case"
