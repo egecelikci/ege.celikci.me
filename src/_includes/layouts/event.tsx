@@ -279,11 +279,7 @@ export default function EventLayout({
                           class="event-page__map-trigger"
                           aria-label={`Get directions to ${event.venueName}`}
                         >
-                          <Icon
-                            name="compass"
-                            catalog="lucide"
-                            classes="w-4 h-4"
-                          />
+                          <Icon name="compass" catalog="lucide" size={16} />
                           <span class="typography-sublabel">Directions</span>
                         </summary>
 
@@ -301,7 +297,7 @@ export default function EventLayout({
                               <Icon
                                 name={link.icon}
                                 catalog="lucide"
-                                classes="w-4 h-4"
+                                size={16}
                               />
                               <span class="typography-sublabel">
                                 {link.label}
@@ -327,11 +323,7 @@ export default function EventLayout({
                     rel="noopener noreferrer"
                     class="btn-minimal"
                   >
-                    <Icon
-                      name="instagram"
-                      catalog="simpleicons"
-                      classes="w-4 h-4"
-                    />
+                    <Icon name="instagram" catalog="simpleicons" size={16} />
                     {igUrls.length > 1
                       ? `Instagram Post #${index + 1}`
                       : "Instagram Post"}
@@ -349,11 +341,7 @@ export default function EventLayout({
                       rel="noopener noreferrer"
                       class="btn-minimal"
                     >
-                      <Icon
-                        name={info.icon}
-                        catalog={info.catalog}
-                        classes="w-4 h-4"
-                      />
+                      <Icon name={info.icon} catalog={info.catalog} size={16} />
                       {info.label}
                     </a>
                   );

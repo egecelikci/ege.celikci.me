@@ -24,7 +24,6 @@ type PageLayoutData = Lume.Data & {
   subtitle?: string;
   search_bar?: SearchBarConfig;
   hide_layout_search?: boolean;
-  article_classes?: string;
   container_width?: string;
   show_webmentions?: boolean;
   syndication?: Record<string, string>;
@@ -60,7 +59,6 @@ export default function PageLayout(data: PageLayoutData) {
     hide_title,
     search_bar,
     hide_layout_search,
-    article_classes,
     container_width = "narrow",
     show_webmentions,
     footerExtension,
@@ -75,7 +73,6 @@ export default function PageLayout(data: PageLayoutData) {
     isProseArticle && "h-entry markdown",
     "page-content",
     hide_title === true && "page-content--bare",
-    article_classes,
   ]
     .filter(Boolean)
     .join(" ");

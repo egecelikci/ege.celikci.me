@@ -113,7 +113,7 @@ export default function Footer({ page, gitInfo, webrings }: FooterProps) {
 
             <a href="#" class="precision-link" aria-label="Back to top">
               <span class="reveal-slide-up">
-                <Icon name="arrow-up" classes="w-3.5 h-3.5 stroke-1.5" />
+                <Icon name="arrow-up" size={14} classes="stroke-1.5" />
               </span>
             </a>
           </div>
@@ -129,7 +129,7 @@ export default function Footer({ page, gitInfo, webrings }: FooterProps) {
                   aria-label="Previous site"
                 >
                   <span class="reveal-slide-left">
-                    <Icon name="arrow-left" classes="w-3 h-3" />
+                    <Icon name="arrow-left" size={12} />
                   </span>
                 </a>
                 <span class="site-footer__ring-an">An</span>
@@ -143,7 +143,7 @@ export default function Footer({ page, gitInfo, webrings }: FooterProps) {
                   aria-label="Next site"
                 >
                   <span class="reveal-slide-right">
-                    <Icon name="arrow-right" classes="w-3 h-3" />
+                    <Icon name="arrow-right" size={12} />
                   </span>
                 </a>
               </div>

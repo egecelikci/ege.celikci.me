@@ -49,7 +49,7 @@ export default function LinkLine({ items, label, attributes }: LinkLineProps) {
       {links.map((link) => {
         const inner = (
           <>
-            <Icon name={link.icon} catalog={link.catalog} classes="w-4 h-4" />
+            <Icon name={link.icon} catalog={link.catalog} size={16} />
             <span>
               {link.relation ? `${link.relation} ` : ""}
               {link.label}

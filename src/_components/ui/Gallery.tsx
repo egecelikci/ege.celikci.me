@@ -57,7 +57,7 @@ export default function Gallery({ images }: GalleryProps) {
             {images.length > 1 && (
               <div class="gallery__overlay">
                 <div class="gallery__overlay-row">
-                  <Icon name="layers" classes="w-3 h-3" />
+                  <Icon name="layers" size={12} />
                   <span>
                     {i + 1} / {images.length}
                   </span>

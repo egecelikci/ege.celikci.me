@@ -48,7 +48,6 @@ export default function EventsArchivePage({ mb_events }: Lume.Data) {
         rightContent={
           <span class="typography-label text-text-muted">{past.length}</span>
         }
-        classes="mb-8"
       />
 
       <div class="event-archive__years">

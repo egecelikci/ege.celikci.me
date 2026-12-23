@@ -57,11 +57,7 @@ export default function TagDetail({ tag, search, comp }: TagDetailProps) {
               const tagCount = search.pages(`'${t}'`).length;
               return (
                 <div class="tag-detail__tag">
-                  <Tag
-                    content={t}
-                    href={`/tags/${slugify(t)}/`}
-                    classes="text-base"
-                  />
+                  <Tag content={t} href={`/tags/${slugify(t)}/`} />
                   <span class="tag-detail__tag-count">{tagCount}</span>
                 </div>
               );

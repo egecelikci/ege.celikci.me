@@ -56,7 +56,7 @@ export default function Video({
       >
         <span class="video-card__title">{title}</span>
         <span class="video-card__play">
-          <Icon name="play" catalog="lucide" classes="w-4 h-4" />
+          <Icon name="play" catalog="lucide" size={16} />
           <span>Click to load video from {embed.providerName}</span>
         </span>
       </button>

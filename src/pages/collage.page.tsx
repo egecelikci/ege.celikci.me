@@ -209,7 +209,8 @@ export default function CollagePage() {
             <div id="canvas-loader" class="collage-tool__loader">
               <Icon
                 name="loader-circle"
-                classes="w-4 h-4 animate-spin-smart text-primary collage-tool__spinner"
+                size={16}
+                classes="animate-spin-smart text-primary collage-tool__spinner"
               />
               <span
                 id="status-text"
@@ -238,7 +239,7 @@ export default function CollagePage() {
               aria-label="Download collage as JPG"
               disabled
             >
-              <Icon name="download" classes="w-3.5 h-3.5" />
+              <Icon name="download" size={14} />
               <span>download</span>
             </button>
             <button
@@ -248,7 +249,7 @@ export default function CollagePage() {
               aria-label="Share collage"
               disabled
             >
-              <Icon name="share-2" classes="w-3.5 h-3.5" />
+              <Icon name="share-2" size={14} />
               <span>share</span>
             </button>
           </div>

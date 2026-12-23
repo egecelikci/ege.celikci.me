@@ -20,7 +20,7 @@ export default function ListingFooter({
       <div class="listing-footer__label typography-sublabel">{leftText}</div>
       <div class="listing-footer__action reveal-slide-right">
         <span class="typography-sublabel">{text}</span>
-        <Icon name="arrow-right" classes="w-3 h-3" />
+        <Icon name="arrow-right" size={12} />
       </div>
     </footer>
   );

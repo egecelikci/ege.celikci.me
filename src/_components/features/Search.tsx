@@ -37,7 +37,7 @@ export default function Search({
         </button>
       )}
       <div class="search__icon" aria-hidden="true">
-        <Icon name="search" classes="w-3.5 h-3.5" />
+        <Icon name="search" size={14} />
       </div>
       <input
         type="search"
@@ -54,7 +54,8 @@ export default function Search({
           <div id={`search-spinner-${compId}`} class="search__spinner">
             <Icon
               name="loader-circle"
-              classes="w-3.5 h-3.5 animate-spin-smart text-primary"
+              size={14}
+              classes="animate-spin-smart text-primary"
             />
           </div>
           <button
@@ -63,7 +64,7 @@ export default function Search({
             class="search__clear"
             aria-label="Clear search"
           >
-            <Icon name="x" classes="w-3.5 h-3.5" />
+            <Icon name="x" size={14} />
           </button>
         </div>
       </div>

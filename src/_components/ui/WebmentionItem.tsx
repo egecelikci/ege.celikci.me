@@ -45,7 +45,7 @@ export default function WebmentionItem({ webmention }: WebmentionItemProps) {
               />
             ) : (
               <div class="webmention-item__avatar-fallback">
-                <Icon name="user" classes="w-4 h-4" />
+                <Icon name="user" size={16} />
               </div>
             )}
           </div>

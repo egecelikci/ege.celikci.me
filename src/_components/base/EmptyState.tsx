@@ -23,7 +23,7 @@ export default function EmptyState({
     <div class={className}>
       {icon && (
         <span class="empty-state__icon">
-          <Icon name={icon} classes="w-5 h-5" />
+          <Icon name={icon} size={20} />
         </span>
       )}
       <span class="empty-state__title">{title}</span>

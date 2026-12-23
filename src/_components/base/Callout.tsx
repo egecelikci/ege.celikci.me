@@ -31,10 +31,7 @@ export default async function Callout({
   return (
     <div class={className}>
       <span class="callout__icon">
-        <Icon
-          name={icon ?? VARIANT_ICONS[variant] ?? "info"}
-          classes="w-4 h-4"
-        />
+        <Icon name={icon ?? VARIANT_ICONS[variant] ?? "info"} size={16} />
       </span>
       <div
         class="callout__content"

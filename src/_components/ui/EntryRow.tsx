@@ -74,7 +74,7 @@ export default async function EntryRow({
         </time>
       )}
       <span class="entry-row__type">
-        <Icon name={kind.icon} catalog={kind.catalog} classes="w-3 h-3" />
+        <Icon name={kind.icon} catalog={kind.catalog} size={12} />
         {!showDate && !hideLabel && typeLabel}
       </span>
 

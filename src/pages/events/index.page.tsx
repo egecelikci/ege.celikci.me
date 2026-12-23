@@ -28,7 +28,7 @@ export default function EventsPage({ mb_events }: Lume.Data) {
     <a href="/events/archive/" class="precision-link">
       <span>Past</span>
       <span class="reveal-slide-right">
-        <Icon name="arrow-right" classes="w-3 h-3 stroke-1.5" />
+        <Icon name="arrow-right" size={12} classes="stroke-1.5" />
       </span>
     </a>
   ) : undefined;
@@ -37,12 +37,12 @@ export default function EventsPage({ mb_events }: Lume.Data) {
     <div class="event-actions">
       <div class="event-actions__bar">
         <a href="/events/contribute/" class="btn-minimal">
-          <Icon name="plus-circle" catalog="lucide" classes="w-4 h-4" />
+          <Icon name="plus-circle" catalog="lucide" size={16} />
           <span>How to contribute to events</span>
         </a>
 
         <a href={`webcal://${site.host}/events.ics`} class="btn-minimal">
-          <Icon name="calendar-plus" catalog="lucide" classes="w-4 h-4" />
+          <Icon name="calendar-plus" catalog="lucide" size={16} />
           <span>Subscribe to calendar</span>
         </a>
 
@@ -50,7 +50,7 @@ export default function EventsPage({ mb_events }: Lume.Data) {
           <a href="/events/archive/" class="btn-minimal">
             <span>View Past Events Archive</span>
             <span class="event-actions__arrow">
-              <Icon name="arrow-right" classes="w-4 h-4" />
+              <Icon name="arrow-right" size={16} />
             </span>
           </a>
         )}

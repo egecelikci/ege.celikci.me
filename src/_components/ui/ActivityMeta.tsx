@@ -60,11 +60,7 @@ export default function ActivityMeta({
                   target="_blank"
                   rel="noopener noreferrer syndication"
                 >
-                  <Icon
-                    name={key}
-                    catalog="simpleicons"
-                    classes="w-4 h-4 fill-current"
-                  />
+                  <Icon name={key} catalog="simpleicons" size={16} />
                 </a>
               );
             })}

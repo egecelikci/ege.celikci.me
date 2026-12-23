@@ -49,7 +49,7 @@ export default function Feeds({
                   target="_blank"
                 >
                   {feed.title.split(" ")[0].toLowerCase()}{" "}
-                  <Icon name="external-link" classes="w-3 h-3" />
+                  <Icon name="external-link" size={12} />
                 </a>
               ))}
             </div>
@@ -74,7 +74,7 @@ export default function Feeds({
                     target="_blank"
                   >
                     {feed.title.toLowerCase()}{" "}
-                    <Icon name="external-link" classes="w-3 h-3" />
+                    <Icon name="external-link" size={12} />
                   </a>
                 ))}
               </div>
@@ -102,14 +102,14 @@ export default function Feeds({
                       class="feeds__link"
                       target="_blank"
                     >
-                      atom <Icon name="external-link" classes="w-3 h-3" />
+                      atom <Icon name="external-link" size={12} />
                     </a>
                     <a
                       href={`${site.url}/tags/${slug}.json`}
                       class="feeds__link"
                       target="_blank"
                     >
-                      json <Icon name="external-link" classes="w-3 h-3" />
+                      json <Icon name="external-link" size={12} />
                     </a>
                   </div>
                 </div>

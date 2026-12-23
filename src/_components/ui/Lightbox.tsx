@@ -12,7 +12,7 @@ export default function Lightbox() {
               class="btn-icon pswp-close-btn"
               aria-label="Close media viewer"
             >
-              <Icon name="x" classes="w-5 h-5" />
+              <Icon name="x" size={20} />
             </button>
           </div>
 
@@ -33,7 +33,7 @@ export default function Lightbox() {
                 aria-label="More options"
                 aria-haspopup="menu"
               >
-                <Icon name="more-horizontal" classes="w-5 h-5" />
+                <Icon name="more-horizontal" size={20} />
               </button>
 
               <div
@@ -45,7 +45,7 @@ export default function Lightbox() {
                   class="menu__item pswp-view-post hidden"
                   role="menuitem"
                 >
-                  <Icon name="message-square" classes="w-4 h-4" />
+                  <Icon name="message-square" size={16} />
                   <span>View post</span>
                 </a>
                 <a
@@ -55,7 +55,7 @@ export default function Lightbox() {
                   class="menu__item pswp-open-original"
                   role="menuitem"
                 >
-                  <Icon name="external-link" classes="w-4 h-4" />
+                  <Icon name="external-link" size={16} />
                   <span>Open original</span>
                 </a>
                 <button
@@ -63,7 +63,7 @@ export default function Lightbox() {
                   class="menu__item pswp-download"
                   role="menuitem"
                 >
-                  <Icon name="download" classes="w-4 h-4" />
+                  <Icon name="download" size={16} />
                   <span>Download</span>
                 </button>
               </div>
@@ -102,7 +102,7 @@ export default function Lightbox() {
                 class="btn-icon pswp-sheet-close"
                 aria-label="Close description"
               >
-                <Icon name="x" classes="w-5 h-5" />
+                <Icon name="x" size={20} />
               </button>
             </div>
             <div class="pswp-sheet-content" />
@@ -127,14 +127,14 @@ export default function Lightbox() {
             class="btn-icon pswp-prev"
             aria-label="Previous image"
           >
-            <Icon name="chevron-left" classes="w-6 h-6" />
+            <Icon name="chevron-left" size={24} />
           </button>
           <button
             type="button"
             class="btn-icon pswp-next"
             aria-label="Next image"
           >
-            <Icon name="chevron-right" classes="w-6 h-6" />
+            <Icon name="chevron-right" size={24} />
           </button>
         </div>
       </template>

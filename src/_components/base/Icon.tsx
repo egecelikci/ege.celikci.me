@@ -6,10 +6,16 @@ const STROKE_CATALOGS = new Set(["lucide", "solar"]);
 export interface IconProps {
   name: string;
   catalog?: string;
+  size?: number;
   classes?: string;
 }
 
-export default function Icon({ name, catalog = "lucide", classes }: IconProps) {
+export default function Icon({
+  name,
+  catalog = "lucide",
+  size,
+  classes,
+}: IconProps) {
   const modeClass = STROKE_CATALOGS.has(catalog)
     ? "icon--stroke"
     : "icon--fill";
@@ -23,7 +29,14 @@ export default function Icon({ name, catalog = "lucide", classes }: IconProps) {
     : spriteHref;
 
   return (
-    <svg class={className} data-catalog={catalog} aria-hidden="true">
+    <svg
+      class={className}
+      width={size}
+      height={size}
+      style={size ? `--icon-size: ${size / 16}rem` : undefined}
+      data-catalog={catalog}
+      aria-hidden="true"
+    >
       <use href={href} />
     </svg>
   );
