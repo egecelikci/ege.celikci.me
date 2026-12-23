@@ -4,6 +4,7 @@ import build from "../../_data/build.ts";
 import git from "../../_data/git.ts";
 import site from "../../_data/site.ts";
 import Icon from "../base/Icon.tsx";
+import SourceLink from "../ui/SourceLink.tsx";
 import Container from "./Container.tsx";
 
 interface Webring {
@@ -18,15 +19,9 @@ export interface FooterProps {
   page: Lume.Page;
   gitInfo?: Lume.Data["gitInfo"];
   webrings?: Webring[];
-  comp: Lume.Data["comp"];
 }
 
-export default async function Footer({
-  page,
-  gitInfo,
-  webrings,
-  comp,
-}: FooterProps) {
+export default function Footer({ page, gitInfo, webrings }: FooterProps) {
   const formatDate = lumeHelper("date");
   const year = formatDate(build.timestamp, "yyyy");
   const rawDate = page.data.updated ?? page.data.date;
@@ -34,12 +29,6 @@ export default async function Footer({
     rawDate instanceof Date || typeof rawDate === "string"
       ? rawDate
       : undefined;
-  // Still `.vto` until ui/ converts; switch to a direct ES import then.
-  const sourceLinkHtml = await comp.ui.SourceLink({
-    path: page.sourcePath,
-    text: "edit",
-    title: "edit this page",
-  });
 
   return (
     <footer class="site-footer">
@@ -112,7 +101,11 @@ export default async function Footer({
           </div>
 
           <div class="site-footer__utility">
-            {{ __html: sourceLinkHtml }}
+            <SourceLink
+              path={page.sourcePath}
+              text="edit"
+              title="edit this page"
+            />
 
             <a href="/feeds/" class="site-footer__link">
               feeds

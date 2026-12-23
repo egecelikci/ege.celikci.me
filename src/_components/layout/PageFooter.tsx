@@ -1,23 +1,24 @@
 import type { WebmentionStats } from "../../../_config/types.ts";
-import type { Webmention } from "../../types/index.ts";
+import ActivityMeta from "../ui/ActivityMeta.tsx";
+import WebmentionComments from "../ui/WebmentionComments.tsx";
+import WebmentionFaces from "../ui/WebmentionFaces.tsx";
+import type { SanitizedWebmention } from "../ui/WebmentionItem.tsx";
 import LinkLine from "./LinkLine.tsx";
 
 export interface PageFooterProps {
   footerExtension?: string | JSX.Children;
   show_webmentions?: boolean;
-  interactions?: Webmention[];
+  interactions?: SanitizedWebmention[];
   stats?: WebmentionStats;
   syndication?: Record<string, string>;
-  comp: Lume.Data["comp"];
 }
 
-export default async function PageFooter({
+export default function PageFooter({
   footerExtension,
   show_webmentions,
   interactions,
   stats,
   syndication,
-  comp,
 }: PageFooterProps) {
   const extensionNode =
     typeof footerExtension === "string"
@@ -40,20 +41,6 @@ export default async function PageFooter({
   const hasActivity = showInteractions || showStats || hasSyndication;
 
   if (!extensionNode && !hasActivity) return null;
-
-  // Still `.vto` until ui/ converts; switch to direct ES imports then.
-  const activityMetaHtml = hasActivity
-    ? await comp.ui.ActivityMeta({
-        stats: showInteractions ? null : stats,
-        syndication,
-      })
-    : "";
-  const facesHtml = showInteractions
-    ? await comp.ui.WebmentionFaces({ mentions: interactions })
-    : "";
-  const commentsHtml = showInteractions
-    ? await comp.ui.WebmentionComments({ mentions: interactions })
-    : "";
 
   return (
     <footer class="page-footer">
@@ -88,20 +75,22 @@ export default async function PageFooter({
                 </div>
               </div>
 
-              <div
-                class="page-footer__syndication"
-                dangerouslySetInnerHTML={{ __html: activityMetaHtml }}
-              />
+              <div class="page-footer__syndication">
+                <ActivityMeta
+                  stats={showInteractions ? null : stats}
+                  syndication={syndication}
+                />
+              </div>
             </div>
 
-            {showInteractions && (
+            {showInteractions && interactions && (
               <>
-                <div
-                  id="interactions"
-                  class="page-footer__faces"
-                  dangerouslySetInnerHTML={{ __html: facesHtml }}
-                />
-                <div dangerouslySetInnerHTML={{ __html: commentsHtml }} />
+                <div id="interactions" class="page-footer__faces">
+                  <WebmentionFaces mentions={interactions} />
+                </div>
+                <div>
+                  <WebmentionComments mentions={interactions} />
+                </div>
               </>
             )}
           </>
