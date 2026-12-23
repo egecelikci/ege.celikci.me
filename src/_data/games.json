@@ -114,7 +114,7 @@
     },
     {
       "appid": 7670,
-      "name": "BioShock"
+      "name": "BioShock (2007)"
     },
     {
       "appid": 8850,
@@ -122,15 +122,15 @@
     },
     {
       "appid": 409720,
-      "name": "BioShock 2: Legacy Edition"
+      "name": "BioShock 2 Remastered"
     },
     {
       "appid": 8870,
-      "name": "BioShock Infinite: Legacy Edition"
+      "name": "BioShock Infinite"
     },
     {
       "appid": 409710,
-      "name": "BioShock: Legacy Edition"
+      "name": "BioShock Remastered"
     },
     {
       "appid": 3562740,
@@ -207,6 +207,10 @@
     {
       "appid": 204450,
       "name": "Call of Juarez Gunslinger"
+    },
+    {
+      "appid": 893180,
+      "name": "Catherine Classic"
     },
     {
       "appid": 504230,
@@ -355,6 +359,10 @@
     {
       "appid": 201700,
       "name": "DiRT Showdown"
+    },
+    {
+      "appid": 632470,
+      "name": "Disco Elysium"
     },
     {
       "appid": 205100,
@@ -707,6 +715,10 @@
     {
       "appid": 2767030,
       "name": "Marvel Rivals"
+    },
+    {
+      "appid": 3405340,
+      "name": "Megabonk"
     },
     {
       "appid": 235460,
@@ -1235,6 +1247,10 @@
     {
       "appid": 1794680,
       "name": "Vampire Survivors"
+    },
+    {
+      "appid": 2943180,
+      "name": "Virtual Cottage 2"
     },
     {
       "appid": 431960,
