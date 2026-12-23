@@ -1,4 +1,4 @@
-export const layout = "layouts/page.vto";
+export const layout = "layouts/page.tsx";
 export const searchable = true;
 
 export default function* ({ search }: Lume.Data, { slugify }: Lume.Helpers) {

@@ -1,4 +1,4 @@
-export const layout = "layouts/page.vto";
+export const layout = "layouts/page.tsx";
 export const templateEngine = ["vto", "md"];
 export const type = "note";
 export const ogType = "article";

@@ -1,5 +1,5 @@
 ---
-layout: layouts/page.vto
+layout: layouts/page.tsx
 title: home
 description: "a bricolage"
 container_width: narrow

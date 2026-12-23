@@ -1,5 +1,5 @@
 /** Default layout for all pages in this directory */
-export const layout = "layouts/page.vto";
+export const layout = "layouts/page.tsx";
 
 /** Default backlink for all pages */
 export const backlink = { href: "/", text: "home" };

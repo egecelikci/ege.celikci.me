@@ -203,7 +203,7 @@ export default async function* ({ mb_events, events }: Lume.Data) {
       gallery,
       posterCredits,
       videoCredits,
-      layout: "layouts/event.vto",
+      layout: "layouts/event.tsx",
       jsonLd: {
         "@type": "Event",
         name: local.title || event.name || event.displayTitle,

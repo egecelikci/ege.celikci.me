@@ -3,7 +3,7 @@ title: Etkinliklere Nasıl Katkıda Bulunulur
 id: contribute-events
 lang: tr
 url: /events/contribute/
-layout: layouts/page.vto
+layout: layouts/page.tsx
 navigation:
   parent: /events/
   parentTitle: İzmir’deki etkinlikler

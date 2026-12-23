@@ -3,7 +3,7 @@ title: How to Contribute to Events
 id: contribute-events
 lang: en
 url: /events/contribute/
-layout: layouts/page.vto
+layout: layouts/page.tsx
 navigation:
   parent: /events/
   parentTitle: events in İzmir
