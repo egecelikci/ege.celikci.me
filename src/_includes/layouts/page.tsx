@@ -10,7 +10,7 @@ import PageFooter from "../../_components/layout/PageFooter.tsx";
 import PageHeader from "../../_components/layout/PageHeader.tsx";
 import Note from "../../_components/ui/Note.tsx";
 import TagDetail from "../../_components/ui/TagDetail.tsx";
-import type { SanitizedWebmention } from "../../_components/ui/WebmentionItem.tsx";
+import type { SanitizedWebmention } from "../../_components/ui/Webmentions.tsx";
 
 export const layout = "layouts/base.tsx";
 

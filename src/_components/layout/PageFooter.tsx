@@ -1,8 +1,7 @@
 import type { WebmentionStats } from "../../../_config/types.ts";
+import { summarizeWebmentions } from "../../../lib/webmentions.ts";
 import ActivityMeta from "../ui/ActivityMeta.tsx";
-import WebmentionComments from "../ui/WebmentionComments.tsx";
-import WebmentionFaces from "../ui/WebmentionFaces.tsx";
-import type { SanitizedWebmention } from "../ui/WebmentionItem.tsx";
+import Webmentions, { type SanitizedWebmention } from "../ui/Webmentions.tsx";
 import LinkLine from "./LinkLine.tsx";
 
 export interface PageFooterProps {
@@ -61,7 +60,7 @@ export default function PageFooter({
                         {
                           icon: "at-sign",
                           catalog: "lucide",
-                          label: `${interactions.length} ${interactions.length === 1 ? "interaction" : "interactions"}`,
+                          label: summarizeWebmentions(interactions),
                         },
                         {
                           icon: "badge-question-mark",
@@ -84,14 +83,7 @@ export default function PageFooter({
             </div>
 
             {showInteractions && interactions && (
-              <>
-                <div id="interactions" class="page-footer__faces">
-                  <WebmentionFaces mentions={interactions} />
-                </div>
-                <div>
-                  <WebmentionComments mentions={interactions} />
-                </div>
-              </>
+              <Webmentions mentions={interactions} />
             )}
           </>
         )}

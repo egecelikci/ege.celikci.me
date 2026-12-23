@@ -3,11 +3,13 @@ import { test } from "node:test";
 import type { Webmention, WebmentionFeed } from "../src/types/index.ts";
 import {
   type FetchPage,
+  formatAuthorName,
   isOwnWebmention,
   mergeMentions,
   ownUrls,
   parseMentions,
   publicFeed,
+  summarizeWebmentions,
   syncWebmentions,
 } from "./webmentions.ts";
 
@@ -234,4 +236,36 @@ test("publicFeed drops private mentions and keeps the rest untouched", () => {
   );
   // The stored feed keeps the private one, so sync can still advance past its id.
   assert.deepEqual(feed.children.length, 3);
+});
+
+test("formatAuthorName strips corrupted ? runs and falls back to profile handle", () => {
+  assert.equal(formatAuthorName({ name: "Tommi ???? → 39C3" }), "Tommi → 39C3");
+  assert.equal(
+    formatAuthorName({
+      name: "ੈ✩ ????????????????????????",
+      url: "https://bsky.app/profile/mr-justth.bsky.social",
+    }),
+    "@mr-justth.bsky.social",
+  );
+  assert.equal(
+    formatAuthorName({ name: "???", url: "https://pan.rent/@tommi" }),
+    "@tommi",
+  );
+  assert.equal(formatAuthorName({}), "someone");
+});
+
+test("summarizeWebmentions counts likes, reposts, replies, and mentions", () => {
+  assert.equal(
+    summarizeWebmentions([
+      { "wm-property": "like-of" },
+      { "wm-property": "like-of" },
+      { "wm-property": "repost-of" },
+      { "wm-property": "mention-of" },
+    ]),
+    "2 likes, 1 repost, 1 mention",
+  );
+  assert.equal(
+    summarizeWebmentions([{ "wm-property": "in-reply-to" }]),
+    "1 reply",
+  );
 });

@@ -71,7 +71,6 @@ export default function BaseLayout({
           />
           <meta name="color-scheme" content="light dark" />
           <title>{pageTitle}</title>
-          <link rel="dns-prefetch" href="https://webmention.io" />
 
           {PRELOAD_FONTS.map((href) => (
             <link

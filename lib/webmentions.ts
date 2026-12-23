@@ -198,3 +198,70 @@ export function publicFeed(feed: WebmentionFeed): WebmentionFeed {
     children: feed.children.filter((mention) => !mention["wm-private"]),
   };
 }
+
+/**
+ * Clean a webmention author display name for rendering.
+ *
+ * webmention.io replaces 4-byte UTF-8 characters with runs of `?`, which can leave a name unreadable or empty of letters; in that case fall back to a handle derived from `author.url`.
+ */
+export function formatAuthorName(
+  author?: {
+    readonly name?: string | null;
+    readonly url?: string | null;
+  } | null,
+): string {
+  const raw = author?.name?.trim() ?? "";
+  const cleaned = raw
+    .replace(/\?{2,}/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if (/[\p{L}\p{N}]/u.test(cleaned)) return cleaned;
+
+  const urlStr = author?.url?.trim();
+  if (urlStr) {
+    try {
+      const parsed = new URL(urlStr);
+      const segments = parsed.pathname.split("/").filter(Boolean);
+      const last = segments[segments.length - 1];
+      if (last) return last.startsWith("@") ? last : `@${last}`;
+      return parsed.hostname;
+    } catch {
+      /* fall through to raw name */
+    }
+  }
+  return raw || "someone";
+}
+
+/** Human-readable interaction breakdown, e.g. `"3 likes, 1 repost"`. */
+export function summarizeWebmentions(
+  mentions: ReadonlyArray<{ readonly "wm-property"?: string }>,
+): string {
+  let likes = 0;
+  let reposts = 0;
+  let replies = 0;
+  let other = 0;
+
+  for (const m of mentions) {
+    switch (m["wm-property"]) {
+      case "like-of":
+        likes++;
+        break;
+      case "repost-of":
+        reposts++;
+        break;
+      case "in-reply-to":
+        replies++;
+        break;
+      default:
+        other++;
+        break;
+    }
+  }
+
+  const parts: string[] = [];
+  if (likes) parts.push(`${likes} ${likes === 1 ? "like" : "likes"}`);
+  if (reposts) parts.push(`${reposts} ${reposts === 1 ? "repost" : "reposts"}`);
+  if (replies) parts.push(`${replies} ${replies === 1 ? "reply" : "replies"}`);
+  if (other) parts.push(`${other} ${other === 1 ? "mention" : "mentions"}`);
+  return parts.join(", ");
+}

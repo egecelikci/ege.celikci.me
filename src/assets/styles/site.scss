@@ -41,8 +41,7 @@
 @use "components/rail";
 @use "components/activity-meta";
 @use "components/video";
-@use "components/webmention-item";
-@use "components/webmention-faces";
+@use "components/webmentions";
 @use "components/miniflux-item";
 @use "components/miniflux-index";
 @use "components/tag-detail";
@@ -52,7 +51,6 @@
 @use "components/tag";
 @use "components/tag-cloud";
 @use "components/language-switcher";
-@use "components/webmention-comments";
 @use "components/map";
 @use "components/feeds";
 @use "base/utilities";

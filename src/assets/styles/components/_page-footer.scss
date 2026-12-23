@@ -32,11 +32,6 @@
     width: 100%;
   }
 
-  .page-footer__meta--divided {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--color-border-subtle);
-  }
-
   .page-footer__activity-row {
     display: flex;
     align-items: center;
@@ -61,19 +56,5 @@
 
   .page-footer__syndication {
     flex-shrink: 0;
-  }
-
-  .page-footer__faces {
-    margin-top: -0.5rem;
-
-    @include variables.bp(md) {
-      margin-top: -1rem;
-    }
-  }
-
-  .page-footer__supplemental {
-    display: flex;
-    flex-direction: column;
-    gap: 6rem;
   }
 }
