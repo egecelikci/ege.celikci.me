@@ -51,28 +51,24 @@ export default function PageFooter({
         {hasActivity && (
           <>
             <div class="page-footer__activity-row">
-              <div class="page-footer__activity-left">
-                <div class="page-footer__interactions">
-                  {showInteractions && interactions && (
-                    <LinkLine
-                      label="mentions"
-                      items={[
-                        {
-                          icon: "at-sign",
-                          catalog: "lucide",
-                          label: summarizeWebmentions(interactions),
-                        },
-                        {
-                          icon: "badge-question-mark",
-                          catalog: "lucide",
-                          url: "https://indieweb.org/Webmention",
-                          label: "What’s this?",
-                        },
-                      ]}
-                    />
-                  )}
-                </div>
-              </div>
+              {showInteractions && interactions && (
+                <LinkLine
+                  label="mentions"
+                  items={[
+                    {
+                      icon: "at-sign",
+                      catalog: "lucide",
+                      label: summarizeWebmentions(interactions),
+                    },
+                    {
+                      icon: "badge-question-mark",
+                      catalog: "lucide",
+                      url: "https://indieweb.org/Webmention",
+                      label: "What’s this?",
+                    },
+                  ]}
+                />
+              )}
 
               <div class="page-footer__syndication">
                 <ActivityMeta

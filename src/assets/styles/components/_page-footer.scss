@@ -40,21 +40,8 @@
     gap: 1rem;
   }
 
-  .page-footer__activity-left {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-  }
-
-  .page-footer__interactions {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
   .page-footer__syndication {
     flex-shrink: 0;
+    margin-inline-start: auto;
   }
 }

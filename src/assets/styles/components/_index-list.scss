@@ -67,10 +67,6 @@
             .index-list__title {
               border-color: var(--color-primary-muted);
             }
-
-            .index-list__desc {
-              color: var(--color-text);
-            }
           }
         }
 
@@ -81,10 +77,6 @@
 
           .index-list__title {
             border-color: var(--color-primary-muted);
-          }
-
-          .index-list__desc {
-            color: var(--color-text);
           }
         }
       }
@@ -144,14 +136,14 @@
       border-top: 1px dashed var(--color-border-subtle);
       margin-inline: 1rem;
     }
+  }
 
-    &__desc {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      color: var(--color-text-muted);
-      font-style: italic;
-      text-align: right;
-      transition: color 0.3s ease;
+  .setlist__artist-link {
+    color: var(--color-text);
+    transition: color 300ms ease;
+
+    &:hover {
+      color: var(--color-primary);
     }
   }
 }

@@ -29,18 +29,24 @@ export default function ActivityMeta({
     <div class={classes ? `activity-meta ${classes}` : "activity-meta"}>
       {hasStats && stats && (
         <ul class="activity-meta__stats">
-          <li class="activity-meta__stat" title={`${stats.replies} mentions`}>
-            <Icon name="message-square" />
-            <span>{filters.humanizeNumber(stats.replies)}</span>
-          </li>
-          <li class="activity-meta__stat" title={`${stats.reposts} reposts`}>
-            <Icon name="repeat-2" />
-            <span>{filters.humanizeNumber(stats.reposts)}</span>
-          </li>
-          <li class="activity-meta__stat" title={`${stats.likes} likes`}>
-            <Icon name="heart" />
-            <span>{filters.humanizeNumber(stats.likes)}</span>
-          </li>
+          {stats.replies > 0 && (
+            <li class="activity-meta__stat" title={`${stats.replies} mentions`}>
+              <Icon name="message-square" />
+              <span>{filters.humanizeNumber(stats.replies)}</span>
+            </li>
+          )}
+          {stats.reposts > 0 && (
+            <li class="activity-meta__stat" title={`${stats.reposts} reposts`}>
+              <Icon name="repeat-2" />
+              <span>{filters.humanizeNumber(stats.reposts)}</span>
+            </li>
+          )}
+          {stats.likes > 0 && (
+            <li class="activity-meta__stat" title={`${stats.likes} likes`}>
+              <Icon name="heart" />
+              <span>{filters.humanizeNumber(stats.likes)}</span>
+            </li>
+          )}
         </ul>
       )}
 

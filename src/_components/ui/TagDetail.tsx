@@ -30,16 +30,10 @@ export default function TagDetail({ tag, search, comp }: TagDetailProps) {
   return (
     <div class="tag-detail">
       {matchingEntries.length > 0 ? (
-        <div>
-          <div class="h-feed entry-timeline">
-            <section class="entry-timeline__group">
-              <div class="entry-timeline__list">
-                {matchingEntries.map((entry) => (
-                  <EntryRow entry={entry} showDate comp={comp} />
-                ))}
-              </div>
-            </section>
-          </div>
+        <div class="h-feed tag-detail__list">
+          {matchingEntries.map((entry) => (
+            <EntryRow entry={entry} showDate comp={comp} />
+          ))}
         </div>
       ) : (
         <EmptyState

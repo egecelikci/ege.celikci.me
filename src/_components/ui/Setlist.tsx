@@ -127,6 +127,16 @@ export default function Setlist({ content = "" }: SetlistProps) {
             );
           }
 
+          const inner = (
+            <>
+              <span class="index-list__marker">{item.marker}</span>
+              <span class="index-list__title">
+                <i>{item.title}</i>
+              </span>
+              <span class="index-list__connector" />
+            </>
+          );
+
           return (
             <li
               class={
@@ -135,21 +145,18 @@ export default function Setlist({ content = "" }: SetlistProps) {
                   : "index-list__row"
               }
             >
-              <a
-                href={item.href ?? undefined}
-                class={
-                  item.href
-                    ? "index-list__link index-list__link--href"
-                    : "index-list__link index-list__link--static"
-                }
-              >
-                <span class="index-list__marker">{item.marker}</span>
-                <span class="index-list__title">
-                  <i>{item.title}</i>
+              {item.href ? (
+                <a
+                  href={item.href}
+                  class="index-list__link index-list__link--href"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <span class="index-list__link index-list__link--static">
+                  {inner}
                 </span>
-                <span class="index-list__connector" />
-                <span class="index-list__desc" />
-              </a>
+              )}
             </li>
           );
         })}
