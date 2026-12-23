@@ -1,9 +1,0 @@
-{{ set links = it.author?.links ?? [] }}
-
-<div class="hidden">
-  {{ for link of links }}
-    {{ if link.relMe }}
-      <a href="{{ link.url }}" class="u-url p-name" rel="me">{{ link.name }}</a>
-    {{ /if }}
-  {{ /for }}
-</div>
