@@ -1,0 +1,10 @@
+diff --git a/html.ts b/html.ts
+index 1111111..2222222 100644
+--- a/html.ts
++++ b/html.ts
+@@ -1,4 +1,4 @@
+-import { CSSProperties } from "./css.ts";
++import type { CSSProperties } from "./css.ts";
+ 
+ /**
+  * All HTML elements

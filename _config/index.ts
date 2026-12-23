@@ -16,6 +16,7 @@ import gitInfo from "@lumeland/plugin-git-info";
 import googleFonts from "@lumeland/plugin-google-fonts";
 import imageSize from "@lumeland/plugin-image-size";
 import jsonLd from "@lumeland/plugin-json-ld";
+import jsx from "@lumeland/plugin-jsx";
 import metas from "@lumeland/plugin-metas";
 import minifyHTML from "@lumeland/plugin-minify-html";
 import multilanguage from "@lumeland/plugin-multilanguage";
@@ -50,7 +51,12 @@ export default function () {
   const isDev = !isProduction;
 
   return (site: Lume.Site) => {
-    site.use(attributes()).use(imageSize()).use(slugifyPlugin()).use(typst());
+    site
+      .use(attributes())
+      .use(imageSize())
+      .use(jsx())
+      .use(slugifyPlugin())
+      .use(typst());
 
     // Imported statically: Lume does not await an async plugin, so the plugins registered after an await would land after the config returned.
     if (!isDev) site.use(typstOgImages());

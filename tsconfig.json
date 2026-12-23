@@ -10,6 +10,8 @@
       "webworker.importscripts"
     ],
     "types": ["node"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "@lumeland/ssx",
     "strict": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,

@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@lumeland/ssx@0.1.16': 10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6
+
 importers:
 
   .:
@@ -190,7 +193,7 @@ importers:
         version: 1.0.3
       '@lumeland/lume':
         specifier: 4.0.1
-        version: 4.0.1(@lumeland/ssx@0.1.16)
+        version: 4.0.1(@lumeland/ssx@0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6))
       '@lumeland/plugin-check-urls':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
@@ -230,6 +233,9 @@ importers:
       '@lumeland/plugin-json-ld':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
+      '@lumeland/plugin-jsx':
+        specifier: ^1.0.0
+        version: 1.0.0(@lumeland/core@1.0.3)(@lumeland/ssx@0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6))
       '@lumeland/plugin-lightningcss':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
@@ -287,6 +293,9 @@ importers:
       '@lumeland/plugin-well-known':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
+      '@lumeland/ssx':
+        specifier: ^0.1.16
+        version: 0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6)
       '@myriaddreamin/typst-ts-node-compiler':
         specifier: 0.8.0-rc3
         version: 0.8.0-rc3
@@ -777,6 +786,12 @@ packages:
     resolution: {integrity: sha512-hid2ql3sLWMQ7Uj/R9iyiIupnA4t60UYDnjTXIrstJEnekqHew6H5uBy7nc/HnpqYvXBmFhobCR6LRhdompf4Q==}
     peerDependencies:
       '@lumeland/core': ^1.0.0
+
+  '@lumeland/plugin-jsx@1.0.0':
+    resolution: {integrity: sha512-AAbSCHpG3HvpGRtyGURLxJ5BqpShgtJa5bOa03PCP9uqtPidBMeuKp1egsB8GAjIFNiia9PuPz0H52uM5yZUVw==}
+    peerDependencies:
+      '@lumeland/core': ^1.0.0
+      '@lumeland/ssx': ^0.1.16
 
   '@lumeland/plugin-lightningcss@1.0.0':
     resolution: {integrity: sha512-m+1/SJzU9YQw9g9L2UeDEfTMaZ9ypQb/m6f/pgUm21ac5VqXtO4Kx5nAA5lN2t9alxnvNLMCVOF5t19AdYvkCQ==}
@@ -2818,7 +2833,7 @@ snapshots:
 
   '@lumeland/dom@0.1.56': {}
 
-  '@lumeland/lume@4.0.1(@lumeland/ssx@0.1.16)':
+  '@lumeland/lume@4.0.1(@lumeland/ssx@0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6))':
     dependencies:
       '@lumeland/core': 1.0.3
       '@lumeland/plugin-dev': 1.0.0(@lumeland/core@1.0.3)
@@ -2831,7 +2846,7 @@ snapshots:
       '@lumeland/plugin-url': 1.0.0(@lumeland/core@1.0.3)
       '@lumeland/plugin-vento': 1.0.0(@lumeland/core@1.0.3)
       '@lumeland/plugin-yaml': 1.0.0(@lumeland/core@1.0.3)
-      '@lumeland/ssx': 0.1.16
+      '@lumeland/ssx': 0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6)
       cac: 7.1.1
       deno-std: 1.6.0
       tsx: 4.23.16
@@ -2911,6 +2926,11 @@ snapshots:
   '@lumeland/plugin-json@1.0.0(@lumeland/core@1.0.3)':
     dependencies:
       '@lumeland/core': 1.0.3
+
+  '@lumeland/plugin-jsx@1.0.0(@lumeland/core@1.0.3)(@lumeland/ssx@0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6))':
+    dependencies:
+      '@lumeland/core': 1.0.3
+      '@lumeland/ssx': 0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6)
 
   '@lumeland/plugin-lightningcss@1.0.0(@lumeland/core@1.0.3)':
     dependencies:
@@ -3066,7 +3086,7 @@ snapshots:
     dependencies:
       '@lumeland/core': 1.0.3
 
-  '@lumeland/ssx@0.1.16': {}
+  '@lumeland/ssx@0.1.16(patch_hash=10a1ba4f83f8b915eae08e0e42b07c5f04085d2824e19704f06087084636a0a6)': {}
 
   '@mapbox/point-geometry@1.1.0': {}
 
