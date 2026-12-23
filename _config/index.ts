@@ -6,7 +6,6 @@ process.env.TZ = "Europe/Istanbul";
 
 import "./types.ts";
 
-import attributes from "../plugins/attributes.ts";
 import checkUrls from "@lumeland/plugin-check-urls";
 import date from "@lumeland/plugin-date";
 import extractDate from "@lumeland/plugin-extract-date";
@@ -38,7 +37,6 @@ import { bindLumeHelpers } from "../lib/lume-helpers.ts";
 import typstOgImages from "../plugins/typst_og.ts";
 import assets from "./assets.ts";
 import feeds from "./feeds.ts";
-import filters from "./filters.ts";
 import markdown from "./markdown.ts";
 
 import {
@@ -53,12 +51,7 @@ export default function () {
 
   return (site: Lume.Site) => {
     bindLumeHelpers(site);
-    site
-      .use(attributes())
-      .use(imageSize())
-      .use(jsx())
-      .use(slugifyPlugin())
-      .use(typst());
+    site.use(imageSize()).use(jsx()).use(slugifyPlugin()).use(typst());
 
     // Imported statically: Lume does not await an async plugin, so the plugins registered after an await would land after the config returned.
     if (!isDev) site.use(typstOgImages());
@@ -152,7 +145,6 @@ export default function () {
       )
       .use(assets())
       .use(feeds())
-      .use(filters())
       .use(markdown())
       .use(gitDate({ varName: "updated" }))
       .use(gitInfo())

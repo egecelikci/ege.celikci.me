@@ -1,5 +1,4 @@
 import xss from "xss";
-import { getLinkInfo } from "./links.ts";
 import { noteTitle as buildNoteTitle } from "./incoming.ts";
 import { pageType as schemaPageType } from "./schema.ts";
 import { isOwnWebmention as isOwn, ownUrls } from "./webmentions.ts";
@@ -64,14 +63,6 @@ export function createFilters({ site, author, git }: FilterMeta) {
           ? data.date
           : undefined;
       return buildNoteTitle(title, date);
-    },
-
-    getLinkInfo: function (type: string, url: string) {
-      return getLinkInfo(type, url);
-    },
-
-    slice: function <T>(array: T[], start: number, end?: number): T[] {
-      return end ? array.slice(start, end) : array.slice(start);
     },
 
     isOwnWebmention: (webmention: Webmention): boolean =>
@@ -162,15 +153,6 @@ export function createFilters({ site, author, git }: FilterMeta) {
         .filter(checkRequiredFields)
         .map(clean)
         .sort(orderByDate);
-    },
-
-    resolveComp: (compPath: string, compRoot: Record<string, unknown>) => {
-      return compPath
-        .split(".")
-        .reduce(
-          (obj, part) => obj?.[part] as Record<string, unknown>,
-          compRoot,
-        );
     },
 
     resolveSourceUrl: function (path: string): string {

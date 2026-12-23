@@ -28,11 +28,6 @@ test("humanizeNumber shortens thousands only", () => {
   assert.deepEqual(filters.humanizeNumber(1500), "1.5K");
 });
 
-test("slice mirrors Array.slice", () => {
-  assert.deepEqual(filters.slice([1, 2, 3], 1), [2, 3]);
-  assert.deepEqual(filters.slice([1, 2, 3], 0, 2), [1, 2]);
-});
-
 test("resolveSourceUrl maps a page path onto the repo browser", () => {
   assert.deepEqual(
     filters.resolveSourceUrl("/src/index.md"),

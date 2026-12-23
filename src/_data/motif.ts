@@ -89,7 +89,7 @@ const section = (group: Group, scheme: Scheme) => ({
 });
 
 /**
- * One entry per scheme, keyed so the page decides order and framing. Markup lives in `src/_components/features/Palette.vto`.
+ * One entry per scheme, keyed so the page decides order and framing. Markup lives in `src/_components/features/Palette.tsx`.
  */
 const build = (scheme: Scheme) => {
   const rows = rowGroups.map((group) => section(group, scheme));
