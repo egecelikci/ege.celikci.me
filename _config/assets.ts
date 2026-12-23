@@ -6,7 +6,6 @@ import picture from "@lumeland/plugin-picture";
 import sass from "@lumeland/plugin-sass";
 import svgo from "@lumeland/plugin-svgo";
 import transformImages from "@lumeland/plugin-transform-images";
-import { MOTIF_SHA } from "./metadata.ts";
 import { isProduction } from "../lib/env.ts";
 
 const REMIXICON_VERSION = "4.9.1";
@@ -78,11 +77,6 @@ export default function () {
       .use(inline())
       .use(picture())
       .use(transformImages())
-      /** Palette partial, so `utils/_variables.scss` can `@use "motif"`. A local file at the same path wins over this remote fallback.*/
-      .remote(
-        "assets/styles/utils/_motif.scss",
-        `https://cdn.jsdelivr.net/gh/egecelikci/motif@${MOTIF_SHA}/website/_motif.scss`,
-      )
       /* The typst plugin feeds every font added to Lume into its compiler, and typst cannot read the woff2 files `google_fonts` downloads — `DMMono.ttf` in here is what gives the OG cards their "DM Mono". Deleting it silently falls back to generic monospace. */
       .add("assets/fonts")
       .add("assets/images")

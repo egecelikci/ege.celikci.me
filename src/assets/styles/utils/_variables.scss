@@ -1,5 +1,4 @@
 @use "sass:map";
-@use "motif";
 
 $breakpoints: (
   sm: 40em,
@@ -22,7 +21,14 @@ $breakpoints: (
 :root {
   color-scheme: light;
 
-  @include motif.light;
+  --color-bg: #fef6e4;
+  --color-surface: #f3e1d8;
+  --color-text: #172c66;
+  --color-text-muted: #45527e;
+  --color-border: #f3d2c1;
+  --color-primary: #a60c49;
+  --color-primary-offset: #8a0a3d;
+  --color-secondary: #2d6a7a;
   --color-mastodon: #595aff;
   --color-bluesky: #3471f6;
   --color-instagram: #e1306c;
@@ -99,7 +105,15 @@ $breakpoints: (
 
 @mixin dark-palette {
   color-scheme: dark;
-  @include motif.dark;
+
+  --color-bg: #3a2a55;
+  --color-surface: #4a3a6a;
+  --color-text: #e8e2f3;
+  --color-text-muted: #d0c8e8;
+  --color-border: #52427a;
+  --color-primary: #ff8e8c;
+  --color-primary-offset: #ef5a58;
+  --color-secondary: #abd1c6;
 
   --aperture-bg: color-mix(in srgb, var(--color-surface) 55%, black);
   --aperture-border: color-mix(in srgb, var(--color-text) 30%, transparent);

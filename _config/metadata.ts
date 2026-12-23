@@ -1,5 +1,3 @@
-export const MOTIF_SHA = "63ce050e4c6cea7edfe48f845ed4349b7a2abab8";
-
 export const site = {
   title: "ege.celikci.me",
   host: "ege.celikci.me",
