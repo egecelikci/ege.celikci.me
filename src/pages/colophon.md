@@ -14,7 +14,7 @@ This page will be a living documentation of how site is built and what are the c
 
 - **runtime:** [Node](https://nodejs.org/)
 - **ssg:** [Lume](https://lume.land/)
-- **templating:** [Vento](https://vento.js.org/)
+- **templating:** [SSX](https://github.com/lumeland/ssx)
 - **styling:** [Sass](https://sass-lang.com/)
 - **palette:** [Motif](/motif/)
 - **fonts:** [DM Sans](https://fonts.google.com/specimen/DM+Sans) & [DM Mono](https://fonts.google.com/specimen/DM+Mono)
