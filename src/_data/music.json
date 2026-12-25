@@ -3300,6 +3300,34 @@
       "artist-credit": [
         {
           "artist": {
+            "country": "US",
+            "disambiguation": "American rapper",
+            "id": "7ff25558-3e85-4ffd-9da9-88c9e4af6a2d",
+            "name": "Kill Bill: The Rapper",
+            "sort-name": "Kill Bill: The Rapper",
+            "type": "Person",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+          },
+          "joinphrase": "",
+          "name": "Kill Bill: The Rapper"
+        }
+      ],
+      "disambiguation": "",
+      "first-release-date": "2021-11-26",
+      "id": "b5cc1d8a-99f4-4cf2-bd07-4cbc280ed5e4",
+      "imagePath": "/assets/images/covers/colored/b5cc1d8a-99f4-4cf2-bd07-4cbc280ed5e4.webp",
+      "imagePathMono": "/assets/images/covers/monochrome/b5cc1d8a-99f4-4cf2-bd07-4cbc280ed5e4.png",
+      "primary-type": "Album",
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "ratedAt": "Fri, 25 Dec 2026 08:19:35 GMT",
+      "secondary-type-ids": [],
+      "secondary-types": [],
+      "title": "Snowglobe Theory"
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
             "country": "CA",
             "disambiguation": "",
             "id": "08f401e4-0aad-4265-a3c0-c8161487cbc3",
@@ -4083,6 +4111,34 @@
       "secondary-type-ids": [],
       "secondary-types": [],
       "title": "Uneven Compromise"
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "country": "US",
+            "disambiguation": "American rapper",
+            "id": "7ff25558-3e85-4ffd-9da9-88c9e4af6a2d",
+            "name": "Kill Bill: The Rapper",
+            "sort-name": "Kill Bill: The Rapper",
+            "type": "Person",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+          },
+          "joinphrase": "",
+          "name": "Kill Bill: The Rapper"
+        }
+      ],
+      "disambiguation": "",
+      "first-release-date": "2026-06-05",
+      "id": "de08fc93-9f2e-45d8-8d27-35631d050685",
+      "imagePath": "/assets/images/covers/colored/de08fc93-9f2e-45d8-8d27-35631d050685.webp",
+      "imagePathMono": "/assets/images/covers/monochrome/de08fc93-9f2e-45d8-8d27-35631d050685.png",
+      "primary-type": "Album",
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "ratedAt": "Fri, 25 Dec 2026 08:24:14 GMT",
+      "secondary-type-ids": [],
+      "secondary-types": [],
+      "title": "I THINK I FOUND THE END"
     },
     {
       "artist-credit": [
