@@ -62,9 +62,7 @@ export default async function EntryRow({
       entry.stats.reposts > 0 ||
       entry.stats.likes > 0),
   );
-  const hasSyndication = Boolean(
-    syndication?.mastodon || syndication?.bluesky || syndication?.instagram,
-  );
+  const hasSyndication = Boolean(syndication?.mastodon || syndication?.bluesky);
 
   const metaLine = (
     <header class="entry-row__header">

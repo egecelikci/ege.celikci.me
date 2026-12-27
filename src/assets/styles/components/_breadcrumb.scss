@@ -87,12 +87,8 @@
         }
 
         .breadcrumb__link:hover {
-          color: var(--color-secondary);
-          border-color: color-mix(
-            in srgb,
-            var(--color-secondary) 30%,
-            transparent
-          );
+          color: var(--color-primary);
+          border-color: var(--color-primary-muted);
         }
       }
     }
@@ -111,6 +107,11 @@
     }
 
     &__letter {
+      /* watch-face date window */
+      --aperture-bg: color-mix(in srgb, var(--color-bg) 60%, white);
+      --aperture-border: var(--color-border);
+      --aperture-inset: rgb(0 0 0 / 8%);
+
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -123,6 +124,16 @@
       box-shadow: inset 0 1px 2px var(--aperture-inset);
       overflow: hidden;
       flex-shrink: 0;
+
+      @media (prefers-color-scheme: dark) {
+        --aperture-bg: color-mix(in srgb, var(--color-surface) 55%, black);
+        --aperture-border: color-mix(
+          in srgb,
+          var(--color-text) 30%,
+          transparent
+        );
+        --aperture-inset: rgb(0 0 0 / 50%);
+      }
 
       /* fake the curvature of a calendar drum: glyphs dim near the edges */
       &::after {

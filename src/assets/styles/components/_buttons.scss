@@ -1,17 +1,8 @@
+@use "../utils/variables";
+
 @layer components {
-  %press {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    cursor: pointer;
-    transition: transform 150ms ease;
-
-    &:active {
-      transform: scale(0.95);
-    }
-  }
-
   %pill-base {
-    @extend %press;
+    @include variables.press;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -23,7 +14,11 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     text-decoration: none;
-    transition: all 500ms ease;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      scale 180ms ease-out;
 
     &:hover {
       background-color: var(--color-surface-hover);
@@ -35,18 +30,17 @@
     @extend %pill-base;
     justify-content: center;
     color: var(--color-text-muted);
-    transition-duration: 200ms;
 
     &:disabled {
       cursor: not-allowed;
       opacity: 0.45;
       pointer-events: none;
-      transform: none;
+      scale: none;
     }
   }
 
   .btn-icon {
-    @extend %press;
+    @include variables.press;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -60,6 +54,10 @@
     border: 1px solid var(--color-border-subtle);
     color: var(--color-text-muted);
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      scale 180ms ease-out;
 
     &:hover {
       color: var(--color-primary);

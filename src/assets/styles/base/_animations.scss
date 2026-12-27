@@ -27,10 +27,6 @@
   }
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 .album-item {
   animation-name: album-reveal;
   animation-timing-function: linear;

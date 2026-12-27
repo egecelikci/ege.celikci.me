@@ -7,7 +7,9 @@
     background-color: var(--color-surface-subtle);
     accent-color: var(--color-primary);
     cursor: pointer;
-    transition: all 150ms ease;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
 
     &:checked {
       background-color: var(--color-primary);
@@ -28,7 +30,10 @@
     border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
     border-radius: 0.5rem;
     backdrop-filter: blur(12px);
-    transition: all 150ms ease;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
 
     &:focus {
       border-color: var(--color-primary);

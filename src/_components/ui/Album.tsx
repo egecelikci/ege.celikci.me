@@ -15,7 +15,7 @@ export default function Album({ album, priority }: AlbumProps) {
   return (
     <a
       href={`https://listenbrainz.org/album/${album.id}`}
-      class="album-item haptic"
+      class="album-item"
       title={`${album.title} by ${artistNames}`}
     >
       {/* No overflow-hidden on outer wrapper so scroll animations are not clipped. */}

@@ -5,7 +5,6 @@ import Icon from "../base/Icon.tsx";
 const SYNDICATION_PLATFORMS = [
   { key: "bluesky", label: "Bluesky" },
   { key: "mastodon", label: "Mastodon" },
-  { key: "instagram", label: "Instagram" },
 ] as const;
 
 export interface ActivityMetaProps {

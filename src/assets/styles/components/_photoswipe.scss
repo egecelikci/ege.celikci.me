@@ -165,7 +165,9 @@
       margin-top: 0.5rem;
       min-width: 200px;
       transform-origin: top right;
-      transition: all 300ms ease;
+      transition:
+        opacity 300ms ease,
+        scale 300ms ease;
       z-index: 5300;
     }
 

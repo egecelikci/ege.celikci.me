@@ -61,14 +61,10 @@
   }
 
   .activity-meta__syndication-link--bluesky:hover {
-    color: var(--color-bluesky);
+    color: #3471f6;
   }
 
   .activity-meta__syndication-link--mastodon:hover {
-    color: var(--color-mastodon);
-  }
-
-  .activity-meta__syndication-link--instagram:hover {
-    color: var(--color-instagram);
+    color: #595aff;
   }
 }

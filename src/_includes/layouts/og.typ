@@ -2,7 +2,7 @@
   bg: rgb("#3a2a55"),
   surface: rgb("#4a3a6a"),
   text: rgb("#e8e2f3"),
-  muted: rgb("#b8afdc"),
+  muted: rgb("#d0c8e8"),
   accent: rgb("#ff8e8c"),
   border: rgb("#52427a"),
 )

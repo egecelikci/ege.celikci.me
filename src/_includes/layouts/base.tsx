@@ -66,7 +66,7 @@ export default function BaseLayout({
           <meta name="theme-color" content="#fef6e4" />
           <meta
             name="theme-color"
-            content="#463366"
+            content="#3a2a55"
             media="(prefers-color-scheme: dark)"
           />
           <meta name="color-scheme" content="light dark" />

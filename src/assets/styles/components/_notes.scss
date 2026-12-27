@@ -49,15 +49,10 @@
     padding: 2.5rem 1rem;
     border-radius: 1rem;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color 0.3s ease,
-      color 0.3s ease,
-      transform 150ms ease;
-    @include variables.haptic;
-
-    &:active {
-      transform: scale(0.95);
-    }
+      color 0.3s ease;
 
     @include variables.bp(md) {
       padding-inline: 1.5rem;

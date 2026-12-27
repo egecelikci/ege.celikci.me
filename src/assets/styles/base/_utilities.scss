@@ -59,22 +59,17 @@
     border-radius: 1rem;
     border: 1px solid var(--color-border-subtle);
     background-color: var(--color-surface-subtle);
-    transition: all 500ms ease;
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease,
+      box-shadow 300ms ease,
+      filter 300ms ease;
   }
 
   .ledger-card--flush {
     margin-block: 1.5rem;
     padding: 0;
     overflow: hidden;
-  }
-
-  .haptic {
-    @include variables.haptic;
-    transition: transform 150ms ease;
-
-    &:active {
-      transform: scale(0.95);
-    }
   }
 
   .reveal-slide-right,
@@ -99,10 +94,10 @@
     font-weight: 700;
     color: var(--color-text-muted);
     text-decoration: none;
-    @include variables.haptic;
+    @include variables.press;
     transition:
       color 0.3s ease,
-      transform 150ms ease;
+      scale 180ms ease-out;
 
     & span:not([class*="reveal-slide"]) {
       border-bottom: 1px solid transparent;
@@ -128,10 +123,6 @@
       & .reveal-slide-up {
         transform: translateY(-0.25rem);
       }
-    }
-
-    &:active {
-      transform: scale(0.95);
     }
 
     &:focus-visible {
@@ -206,12 +197,8 @@
     color: var(--color-primary);
   }
 
-  .text-secondary {
-    color: var(--color-secondary);
-  }
-
   .animate-spin-smart {
-    animation: var(--animate-spin-smart);
+    animation: spin-smart 0.8s var(--ease-smart) infinite;
   }
 
   :is(h1, h2, h3) {

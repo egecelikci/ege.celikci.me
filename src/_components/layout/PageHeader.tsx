@@ -50,9 +50,7 @@ export default function PageHeader({
           {edited && updated && (
             <>
               {" • "}
-              <span class="text-secondary">
-                edited {formatDate(updated, "dd MMM yyyy")}
-              </span>
+              edited {formatDate(updated, "dd MMM yyyy")}
             </>
           )}
         </>

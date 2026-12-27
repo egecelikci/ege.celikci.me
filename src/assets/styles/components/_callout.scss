@@ -1,6 +1,6 @@
 @layer components {
   .callout {
-    --callout-accent: var(--color-secondary);
+    --callout-accent: var(--color-text-muted);
     display: flex;
     gap: 0.75rem;
     padding: 1.25rem;
@@ -46,7 +46,7 @@
   }
 
   .callout--info {
-    --callout-accent: var(--color-secondary);
+    --callout-accent: var(--color-text-muted);
   }
 
   .callout--warning {

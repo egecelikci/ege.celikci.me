@@ -4,13 +4,20 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 300ms;
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-smart);
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation-duration: 150ms;
   animation-timing-function: var(--ease-smart);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0s;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

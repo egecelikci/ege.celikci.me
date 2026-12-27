@@ -6,10 +6,6 @@
     height: 100%;
     overflow: hidden;
 
-    &:active {
-      transform: scale(0.95);
-    }
-
     &__poster {
       position: relative;
       aspect-ratio: 3/4;
@@ -58,7 +54,7 @@
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 700;
-      color: var(--color-secondary);
+      color: var(--color-primary);
       transition: color 300ms ease;
     }
 
@@ -159,13 +155,13 @@
         }
       }
 
-      &--past:hover {
+      &--past:hover,
+      &--upcoming:hover {
         border-color: var(--color-primary-muted);
-        filter: grayscale(0);
       }
 
-      &--upcoming:hover {
-        border-color: var(--color-secondary-muted);
+      &--past:hover {
+        filter: grayscale(0);
       }
     }
   }

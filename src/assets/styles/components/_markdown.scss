@@ -6,7 +6,7 @@
 
     & > :where(*) + :where(*),
     & :where(.e-content) > :where(*) + :where(*) {
-      margin-block-start: var(--flow-space, var(--flow-space-base));
+      margin-block-start: var(--flow-space, 1.25em);
     }
 
     p,
@@ -19,11 +19,11 @@
     }
 
     & :is(h1, h2, h3, h4, blockquote) {
-      --flow-space: var(--flow-space-loose);
+      --flow-space: 2.5em;
     }
 
     & :is(h1, h2, h3, h4) + * {
-      --flow-space: var(--flow-space-tight);
+      --flow-space: 0.75em;
     }
 
     & :is(h1, h2, h3, h4) {
@@ -40,7 +40,7 @@
 
     & h1 {
       max-width: 20ch;
-      font-size: var(--size-h1);
+      font-size: clamp(2.44rem, 2.05rem + 1.93vw, 3.55rem);
       letter-spacing: var(--letter-spacing-h1);
       scroll-margin-top: 2.5rem;
     }
@@ -51,14 +51,14 @@
     }
 
     & h2 {
-      font-size: var(--size-h2);
-      letter-spacing: var(--letter-spacing-h2);
+      font-size: clamp(1.95rem, 1.71rem + 1.24vw, 2.66rem);
+      letter-spacing: -0.01em;
       scroll-margin-top: 2.5rem;
     }
 
     & h3 {
       margin-block: 1.75rem 0.625rem;
-      font-size: var(--size-h3);
+      font-size: clamp(1.56rem, 1.41rem + 0.76vw, 2rem);
       letter-spacing: var(--letter-spacing-h3);
       scroll-margin-top: 1.75rem;
     }

@@ -54,7 +54,7 @@
     aspect-ratio: 1;
     border-radius: 0.75rem;
     background-color: var(--color-surface-subtle);
-    transition: all 700ms ease-out;
+    transition: scale 700ms ease-out;
   }
 
   .album-item__clip {
@@ -83,11 +83,14 @@
 
   .album-item__mono-img {
     z-index: 10;
-    opacity: var(--album-mono-opacity);
-    filter: invert(var(--album-mono-invert))
-      brightness(var(--album-mono-brightness))
-      contrast(var(--album-mono-contrast));
+    opacity: 0.9;
+    filter: invert(0) brightness(1) contrast(1);
     transition: opacity 700ms ease-in-out;
+
+    @media (prefers-color-scheme: dark) {
+      opacity: 0.7;
+      filter: invert(1) brightness(1.1) contrast(0.8);
+    }
   }
 
   .album-item__meta {

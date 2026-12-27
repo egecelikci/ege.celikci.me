@@ -34,9 +34,7 @@ export default function PageFooter({
     stats &&
     (stats.replies > 0 || stats.reposts > 0 || stats.likes > 0),
   );
-  const hasSyndication = Boolean(
-    syndication?.mastodon || syndication?.bluesky || syndication?.instagram,
-  );
+  const hasSyndication = Boolean(syndication?.mastodon || syndication?.bluesky);
   const hasActivity = showInteractions || showStats || hasSyndication;
 
   if (!extensionNode && !hasActivity) return null;
