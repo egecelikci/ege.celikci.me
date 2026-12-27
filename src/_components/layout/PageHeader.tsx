@@ -46,7 +46,7 @@ export default function PageHeader({
     if (type === "note" && pageDate) {
       subtitleNode = (
         <>
-          {formatDate(pageDate, "dd LLL yyyy HH:mm")}
+          {formatDate(pageDate, "dd MMM yyyy HH:mm")}
           {edited && updated && (
             <>
               {" • "}

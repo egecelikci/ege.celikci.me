@@ -45,9 +45,8 @@ export default async function EntryRow({
   let timeLabel = "";
   if (hasValidDate && parsedDate) {
     isoDate = formatDate(parsedDate, "yyyy-MM-dd") ?? "";
-    dateLabel = (
-      formatDate(parsedDate, hideYear ? "dd MMM" : "dd MMM yyyy") ?? ""
-    ).toLowerCase();
+    dateLabel =
+      formatDate(parsedDate, hideYear ? "dd MMM" : "dd MMM yyyy") ?? "";
     if (isNote) {
       timeLabel = formatDate(parsedDate, "HH:mm") ?? "";
     }
@@ -70,10 +69,13 @@ export default async function EntryRow({
   let noteHtml = "";
   if (isNote && typeof entry.content === "string") {
     const vtoContext = { ...entry, author, site, comp };
-    noteHtml = await lumeHelper("mdRemark")(
-      await lumeHelper("vto")(entry.content, vtoContext),
-    );
+    noteHtml = (
+      await lumeHelper("mdRemark")(
+        await lumeHelper("vto")(entry.content, vtoContext),
+      )
+    ).trim();
   }
+  const hasBody = isNote ? noteHtml.length > 0 : Boolean(entry.description);
 
   return (
     <article class="h-entry entry-row">
@@ -91,16 +93,17 @@ export default async function EntryRow({
           <Heading class="p-name entry-row__title">{entry.title}</Heading>
         )}
 
-        {isNote ? (
-          <div
-            class="e-content markdown entry-row__content"
-            dangerouslySetInnerHTML={{ __html: noteHtml }}
-          />
-        ) : (
-          <div class="e-content markdown entry-row__content">
-            {entry.description || ""}
-          </div>
-        )}
+        {hasBody &&
+          (isNote ? (
+            <div
+              class="e-content markdown entry-row__content"
+              dangerouslySetInnerHTML={{ __html: noteHtml }}
+            />
+          ) : (
+            <div class="e-content markdown entry-row__content">
+              {entry.description}
+            </div>
+          ))}
 
         {isNote && entry.images && entry.images.length > 0 && (
           <div class="entry-row__media">

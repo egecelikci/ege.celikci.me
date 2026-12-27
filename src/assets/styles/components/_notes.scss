@@ -135,6 +135,8 @@
       align-items: center;
       gap: 0.5rem 0.75rem;
       padding-top: 0.125rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
     }
 
     &__tags {
@@ -144,8 +146,6 @@
       min-width: 0;
 
       span {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
         color: var(--color-text-dim);
         overflow: hidden;
         text-overflow: ellipsis;
