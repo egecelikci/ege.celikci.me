@@ -66,10 +66,6 @@ export interface Backlink {
   title: string;
   /** date of the linking page; incoming list renders newest-first */
   date?: Date | string;
-  /** icon for the linking page, from its kind */
-  icon?: string;
-  /** catalog the icon comes from */
-  catalog?: string;
 }
 
 declare global {

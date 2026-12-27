@@ -6,7 +6,6 @@
  */
 
 import { site as settings } from "../../_config/metadata.ts";
-import { pageIcon } from "../../lib/page-icons.ts";
 import {
   buildIncoming,
   buildOutgoing,
@@ -28,7 +27,6 @@ function entryOf(page: Lume.Page): IncomingEntry {
     title: (data.title as string | undefined) ?? "",
     lang: data.lang as string | undefined,
     date: data.date as Date | undefined,
-    ...pageIcon({ type: data.type as string | undefined, tags: data.tags }),
     bodyLinks,
     declaredLinks: frontmatterLinks(data.links, settings.url),
   };

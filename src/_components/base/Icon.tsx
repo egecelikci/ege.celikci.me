@@ -1,7 +1,7 @@
 import build from "../../_data/build.ts";
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
 
-const STROKE_CATALOGS = new Set(["lucide", "solar"]);
+const STROKE_CATALOGS = new Set(["lucide"]);
 
 export interface IconProps {
   name: string;

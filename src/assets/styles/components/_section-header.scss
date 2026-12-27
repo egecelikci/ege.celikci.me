@@ -2,16 +2,19 @@
 @layer components {
   .section-header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border-subtle);
   }
 
   .section-header__title--large {
     font-size: 2.25rem;
     font-weight: 700;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
+    line-height: 1;
     color: var(--color-text-dim);
-    transition: color 500ms ease;
 
     @include variables.bp(md) {
       font-size: 3rem;
@@ -22,24 +25,8 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-label);
+    letter-spacing: 0.02em;
     color: var(--color-text-muted);
-    transition: color 200ms ease;
-  }
-
-  .section-header:hover .section-header__title--large,
-  .section-header:hover .section-header__title--label {
-    color: var(--color-primary);
-  }
-
-  .section-header__divider {
-    opacity: 0.2;
-    transition: opacity 200ms ease;
-  }
-
-  .section-header:hover .section-header__divider {
-    opacity: 0.4;
   }
 
   .section-header__right {

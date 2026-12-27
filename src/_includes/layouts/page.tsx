@@ -185,6 +185,7 @@ export default function PageLayout(data: PageLayoutData) {
               <LinkLine
                 items={backlinks}
                 label="incoming"
+                icon="arrow-down-left"
                 attributes={{ "data-pagefind-ignore": "" }}
               />
             )}
@@ -192,6 +193,7 @@ export default function PageLayout(data: PageLayoutData) {
               <LinkLine
                 items={outgoing}
                 label="outgoing"
+                icon="arrow-up-right"
                 attributes={{ "data-pagefind-ignore": "" }}
               />
             )}

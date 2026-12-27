@@ -13,18 +13,18 @@ export const navigation = {
 };
 
 const MONTH_NAMES = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
+  "january",
+  "february",
+  "march",
+  "april",
   "may",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
 ];
 
 export default function NotesPage({ search, comp }: Lume.Data) {
@@ -66,7 +66,7 @@ export default function NotesPage({ search, comp }: Lume.Data) {
       const monthName = MONTH_NAMES[Number(mk.slice(5)) - 1];
       railItems.push({
         target: mk,
-        text: monthName,
+        text: monthName.slice(0, 3),
         variant: "sub",
         year,
         ariaLabel: `notes from ${monthName} ${year}`,
@@ -104,17 +104,13 @@ export default function NotesPage({ search, comp }: Lume.Data) {
                     tabindex={-1}
                     aria-labelledby={`${mk}-title`}
                   >
-                    <SectionHeader
-                      title={`${monthName} ${year}`}
-                      variant="label"
-                      level={3}
-                      id={`${mk}-title`}
-                    />
+                    <h3 class="notes-month__title" id={`${mk}-title`}>
+                      {monthName}
+                    </h3>
                     {(byMonth.get(mk) ?? []).map((item) => (
                       <EntryRow
                         entry={item}
                         showDate
-                        hideLabel
                         hideYear
                         titleLevel={3}
                         comp={comp}

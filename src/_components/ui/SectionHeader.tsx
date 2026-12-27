@@ -30,10 +30,6 @@ export default function SectionHeader({
       <Heading class={titleClass} id={id}>
         {title}
       </Heading>
-      <div
-        class="divider section-header__divider"
-        aria-hidden={isLarge ? "true" : undefined}
-      />
       {rightNode && <div class="section-header__right">{rightNode}</div>}
     </div>
   );

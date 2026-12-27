@@ -1,15 +1,12 @@
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
-import { pageIcon } from "../../../lib/page-icons.ts";
 import author from "../../_data/author.ts";
 import site from "../../_data/site.ts";
-import Icon from "../base/Icon.tsx";
 import ActivityMeta from "./ActivityMeta.tsx";
 import Media from "./Media.tsx";
 
 export interface EntryRowProps {
   entry: Lume.Data;
   showDate?: boolean;
-  hideLabel?: boolean;
   hideYear?: boolean;
   titleLevel?: 2 | 3 | 4;
   comp: Lume.Data["comp"];
@@ -18,14 +15,12 @@ export interface EntryRowProps {
 export default async function EntryRow({
   entry,
   showDate = true,
-  hideLabel,
   hideYear,
   titleLevel = 2,
   comp,
 }: EntryRowProps) {
   const formatDate = lumeHelper("date");
   const url = lumeHelper("url");
-  const kind = pageIcon(entry);
   const isNote =
     entry.type === "note" || Boolean(entry.url?.startsWith("/notes/"));
   const typeLabel = isNote ? "note" : entry.type || "entry";
@@ -46,13 +41,19 @@ export default async function EntryRow({
   );
 
   let isoDate = "";
-  let formattedDate = "";
+  let dateLabel = "";
+  let timeLabel = "";
   if (hasValidDate && parsedDate) {
     isoDate = formatDate(parsedDate, "yyyy-MM-dd") ?? "";
-    const pattern = `dd MMM${hideYear ? "" : " yyyy"}${isNote ? " HH:mm" : ""}`;
-    formattedDate = formatDate(parsedDate, pattern) ?? "";
+    dateLabel = (
+      formatDate(parsedDate, hideYear ? "dd MMM" : "dd MMM yyyy") ?? ""
+    ).toLowerCase();
+    if (isNote) {
+      timeLabel = formatDate(parsedDate, "HH:mm") ?? "";
+    }
   }
 
+  const tags = Array.isArray(entry.tags) ? entry.tags.slice(0, 2) : [];
   const syndication = (entry as { syndication?: Record<string, string> })
     .syndication;
   const hasStats = Boolean(
@@ -63,38 +64,7 @@ export default async function EntryRow({
       entry.stats.likes > 0),
   );
   const hasSyndication = Boolean(syndication?.mastodon || syndication?.bluesky);
-
-  const metaLine = (
-    <header class="entry-row__header">
-      {showDate && hasValidDate && (
-        <time datetime={isoDate} class="entry-row__date dt-published">
-          {formattedDate}
-        </time>
-      )}
-      <span class="entry-row__type">
-        <Icon name={kind.icon} catalog={kind.catalog} size={12} />
-        {!showDate && !hideLabel && typeLabel}
-      </span>
-
-      {Array.isArray(entry.tags) && entry.tags.length > 0 && (
-        <div class="entry-row__tags">
-          {entry.tags.slice(0, 2).map((tag: string) => (
-            <span class="p-category">#{tag}</span>
-          ))}
-        </div>
-      )}
-
-      <div class="divider entry-row__divider" />
-
-      {(hasStats || hasSyndication) && (
-        <ActivityMeta
-          stats={hasStats ? entry.stats : null}
-          syndication={syndication}
-          classes="entry-row__meta"
-        />
-      )}
-    </header>
-  );
+  const hasFoot = tags.length > 0 || hasStats || hasSyndication;
 
   const Heading = `h${titleLevel}` as const;
   let noteHtml = "";
@@ -107,32 +77,55 @@ export default async function EntryRow({
 
   return (
     <article class="h-entry entry-row">
-      <div class="entry-row__body">
-        {!showTitle && metaLine}
-
-        <div class="entry-row__main">
-          {showTitle && (
-            <Heading class="p-name entry-row__title">{entry.title}</Heading>
-          )}
-
-          {isNote ? (
-            <div
-              class="e-content markdown entry-row__content"
-              dangerouslySetInnerHTML={{ __html: noteHtml }}
-            />
-          ) : (
-            <div class="e-content markdown entry-row__content">
-              {entry.description || ""}
-            </div>
-          )}
+      {showDate && hasValidDate && (
+        <div class="entry-row__gutter">
+          <time datetime={isoDate} class="entry-row__date dt-published">
+            {dateLabel}
+          </time>
+          {timeLabel && <span class="entry-row__time">{timeLabel}</span>}
         </div>
+      )}
 
-        {showTitle && metaLine}
+      <div class="entry-row__main">
+        {showTitle && (
+          <Heading class="p-name entry-row__title">{entry.title}</Heading>
+        )}
+
+        {isNote ? (
+          <div
+            class="e-content markdown entry-row__content"
+            dangerouslySetInnerHTML={{ __html: noteHtml }}
+          />
+        ) : (
+          <div class="e-content markdown entry-row__content">
+            {entry.description || ""}
+          </div>
+        )}
 
         {isNote && entry.images && entry.images.length > 0 && (
           <div class="entry-row__media">
             <Media images={entry.images} postUrl={entry.url} limit={4} />
           </div>
+        )}
+
+        {hasFoot && (
+          <footer class="entry-row__foot">
+            {tags.length > 0 && (
+              <div class="entry-row__tags">
+                {tags.map((tag: string) => (
+                  <span class="p-category">#{tag}</span>
+                ))}
+              </div>
+            )}
+
+            {(hasStats || hasSyndication) && (
+              <ActivityMeta
+                stats={hasStats ? entry.stats : null}
+                syndication={syndication}
+                classes="entry-row__meta"
+              />
+            )}
+          </footer>
         )}
       </div>
 

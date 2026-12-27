@@ -14,10 +14,6 @@ export interface IncomingEntry {
   lang?: string;
   /** page date; feeds the untitled-note fallback title and ordering */
   date?: Date | string;
-  /** icon for the page, from its kind (see lib/page-icons.ts) */
-  icon?: string;
-  /** catalog the icon comes from */
-  catalog?: string;
   /** absolute internal links found in the prose body (the page's outgoing) */
   bodyLinks?: string[];
   /** internal targets declared in frontmatter `links` (provenance, still edges) */
@@ -29,10 +25,6 @@ export interface IncomingLink {
   url: string;
   /** date of the linking page; renders newest-first */
   date?: Date | string;
-  /** icon for the linking page, from its kind */
-  icon?: string;
-  /** catalog the icon comes from */
-  catalog?: string;
 }
 
 export interface ExtractLinksOptions {
@@ -242,8 +234,6 @@ export function buildIncoming(
       url: from.url,
     };
     if (from.date) incoming.date = from.date;
-    if (from.icon) incoming.icon = from.icon;
-    if (from.catalog) incoming.catalog = from.catalog;
     edges.get(to)!.set(from.url, incoming);
   };
 
@@ -296,8 +286,6 @@ export function buildOutgoing(
         url: target.url,
       };
       if (target.date) link.date = target.date;
-      if (target.icon) link.icon = target.icon;
-      if (target.catalog) link.catalog = target.catalog;
       links.push(link);
     }
 

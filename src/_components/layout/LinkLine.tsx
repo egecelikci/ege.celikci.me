@@ -14,6 +14,7 @@ export interface LinkLineItem {
 export interface LinkLineProps {
   items?: LinkLineItem[];
   label?: string;
+  icon?: string;
   attributes?: Record<string, string | boolean>;
 }
 
@@ -21,24 +22,38 @@ export interface LinkLineProps {
  * One line of links, each an icon plus a name.
  * Serves both page `links` (provenance/related) and reverse `backlinks` (`incoming`) so both read identically.
  */
-export default function LinkLine({ items, label, attributes }: LinkLineProps) {
+export default function LinkLine({
+  items,
+  label,
+  icon,
+  attributes,
+}: LinkLineProps) {
   if (!items || items.length === 0) return null;
 
   const links = items.map((source) => {
     const name = source.label || source.title || "";
-    const info = getLinkInfo(name, source.url ?? "");
+    const resolvedIcon = source.icon || icon;
+    if (resolvedIcon) {
+      return {
+        label: name,
+        url: source.url,
+        relation: source.relation,
+        icon: resolvedIcon,
+        catalog: source.catalog || "lucide",
+      };
+    }
 
-    if (!source.icon && info.isFallback) {
+    const info = getLinkInfo(name, source.url ?? "");
+    if (info.isFallback) {
       console.warn(`[link-line] no icon mapping for "${name}" (${source.url})`);
     }
 
-    // The vocabulary gives icon and catalog as a pair, so an explicit icon with no catalog defaults to lucide rather than borrowing the fallback's catalog.
     return {
       label: name,
       url: source.url,
       relation: source.relation,
-      icon: source.icon || info.icon,
-      catalog: source.catalog || (source.icon ? "lucide" : info.catalog),
+      icon: info.icon,
+      catalog: source.catalog || info.catalog,
     };
   });
 

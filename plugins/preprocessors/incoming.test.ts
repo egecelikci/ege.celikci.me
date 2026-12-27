@@ -152,26 +152,6 @@ test("pages without url or content are skipped safely", () => {
   assert.deepEqual(backlinksOf(generator), []);
 });
 
-test("backlinks carry the linking page's icon", () => {
-  const site = fakeSite();
-  const place = page({ url: "/komun/", title: "Komün", content: "" });
-  const note = page({
-    url: "/notes/3/",
-    title: "a cat",
-    tags: ["kedi"],
-    content: "see [Komün](/komun/)",
-  });
-
-  run(site, [place, note]);
-
-  const links = place.data.backlinks as Array<{
-    icon?: string;
-    catalog?: string;
-  }>;
-  assert.deepEqual(links[0].icon, "cat-broken");
-  assert.deepEqual(links[0].catalog, "solar");
-});
-
 test("preprocessor sends links to incoming but not outgoing", () => {
   const site = fakeSite();
   const place = page({ url: "/komun/", title: "Komün", content: "" });
