@@ -32,7 +32,7 @@
   }
 
   .media-credits__label {
-    color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+    color: var(--color-text-dim);
     flex-shrink: 0;
   }
 

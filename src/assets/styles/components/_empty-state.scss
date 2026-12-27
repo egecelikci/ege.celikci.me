@@ -53,6 +53,6 @@
     line-height: 1.625;
     font-style: italic;
     text-transform: lowercase;
-    color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
+    color: var(--color-text-dim);
   }
 }

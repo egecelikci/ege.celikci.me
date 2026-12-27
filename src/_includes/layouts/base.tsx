@@ -157,15 +157,13 @@ export default function BaseLayout({
           <header id="site-header" class="site-header" aria-label="Site Header">
             <Container width="narrow">
               <div class="site-header__bar">
-                <div class="reveal-self">
-                  <Breadcrumbs
-                    url={pageUrl}
-                    title={title}
-                    nav={nav}
-                    navigation={navigation}
-                    crumbSuffix={crumbSuffix}
-                  />
-                </div>
+                <Breadcrumbs
+                  url={pageUrl}
+                  title={title}
+                  nav={nav}
+                  navigation={navigation}
+                  crumbSuffix={crumbSuffix}
+                />
               </div>
             </Container>
           </header>

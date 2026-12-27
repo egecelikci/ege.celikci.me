@@ -30,7 +30,7 @@
       clip: auto;
       border-radius: 0 0 0.5rem 0.5rem;
       background-color: var(--color-surface);
-      color: #fff;
+      color: var(--color-text);
       font-size: 1rem;
       white-space: nowrap;
       outline: none;
@@ -74,21 +74,6 @@
 
     &:active {
       transform: scale(0.95);
-    }
-  }
-
-  .reveal-self {
-    opacity: 0.6;
-    transition: opacity 0.5s ease;
-
-    &:has(.is-active) {
-      opacity: 1;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        opacity: 1;
-      }
     }
   }
 
@@ -223,10 +208,6 @@
 
   .text-secondary {
     color: var(--color-secondary);
-  }
-
-  .opacity-80 {
-    opacity: 0.8;
   }
 
   .animate-spin-smart {

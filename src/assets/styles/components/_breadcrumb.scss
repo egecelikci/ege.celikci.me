@@ -33,36 +33,18 @@
     }
 
     &__root {
-      color: var(--color-text);
-    }
-
-    a.breadcrumb__root {
-      transition: color 0.2s ease;
-
-      &:hover {
-        color: var(--color-primary);
-      }
+      color: var(--color-text-dim);
+      transition: color 0.5s ease;
     }
 
     &__link {
-      color: var(--color-text-muted);
+      color: var(--color-text-dim);
       text-decoration: none;
       padding-bottom: 1px;
       border-bottom: 1px solid transparent;
       transition:
-        color 0.3s ease,
+        color 0.5s ease,
         border-color 0.3s ease;
-
-      @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          color: var(--color-secondary);
-          border-color: color-mix(
-            in srgb,
-            var(--color-secondary) 30%,
-            transparent
-          );
-        }
-      }
 
       &:focus-visible {
         outline: 2px solid var(--color-primary);
@@ -71,10 +53,48 @@
     }
 
     &__current {
-      color: var(--color-text-muted);
+      color: var(--color-text-dim);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      transition: color 0.5s ease;
+    }
+
+    &:focus-within {
+      .breadcrumb__root {
+        color: var(--color-text);
+      }
+
+      .breadcrumb__link,
+      .breadcrumb__current {
+        color: var(--color-text-muted);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        .breadcrumb__root {
+          color: var(--color-text);
+        }
+
+        .breadcrumb__link,
+        .breadcrumb__current {
+          color: var(--color-text-muted);
+        }
+
+        a.breadcrumb__root:hover {
+          color: var(--color-primary);
+        }
+
+        .breadcrumb__link:hover {
+          color: var(--color-secondary);
+          border-color: color-mix(
+            in srgb,
+            var(--color-secondary) 30%,
+            transparent
+          );
+        }
+      }
     }
 
     &__sep {
