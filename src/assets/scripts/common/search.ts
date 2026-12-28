@@ -201,7 +201,7 @@ export function renderResultHtml(item: PagefindResult, index: number): string {
     ? "search__result search__result--media"
     : "search__result";
 
-  return `<a href="${safeUrl}" class="${rowClass}" data-index="${index}"><div class="search__result-gutter">${gutterParts.filter(Boolean).join("")}</div><div class="search__result-main">${
+  return `<a href="${safeUrl}" class="${rowClass}" data-index="${index}" data-result-url="${escapeHtml(item.url)}"><div class="search__result-gutter">${gutterParts.filter(Boolean).join("")}</div><div class="search__result-main">${
     isUntitled
       ? ""
       : `<h2 class="search__result-title">${safeTitle}${
@@ -259,6 +259,7 @@ export function initSearch() {
     const noResults = root.querySelector<HTMLElement>(
       `#search-no-results-${id}`,
     );
+    const emptyMsg = root.querySelector<HTMLElement>(`#search-empty-msg-${id}`);
     const spinner = root.querySelector<HTMLElement>(`#search-spinner-${id}`);
     const clearBtn = root.querySelector<HTMLElement>(`#search-clear-${id}`);
 
@@ -273,6 +274,75 @@ export function initSearch() {
 
     let activeIndex = -1;
     let requestId = 0;
+    let clearTimer: ReturnType<typeof setTimeout> | null = null;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function setState(state: "idle" | "results" | "empty" | "error") {
+      root.dataset.searchState = state;
+      if (noResults) {
+        noResults.setAttribute(
+          "aria-hidden",
+          state === "empty" ? "false" : "true",
+        );
+      }
+    }
+
+    function scheduleClearResults(idForClear: number) {
+      if (!resultsContainer || !resultsContainer.childElementCount) return;
+      if (clearTimer) clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        clearTimer = null;
+        if (
+          requestId === idForClear &&
+          root.dataset.searchState !== "results"
+        ) {
+          resultsContainer.innerHTML = "";
+        }
+      }, 280);
+    }
+
+    function reconcileResults(items: PagefindResult[]) {
+      if (!resultsContainer) return;
+      if (clearTimer) {
+        clearTimeout(clearTimer);
+        clearTimer = null;
+      }
+
+      const existing = new Map<string, HTMLElement>();
+      for (const child of Array.from(resultsContainer.children)) {
+        const el = child as HTMLElement;
+        const key = el.dataset.resultUrl;
+        if (key) existing.set(key, el);
+      }
+
+      const template = document.createElement("template");
+      const fragment = document.createDocumentFragment();
+      let enterIndex = 0;
+
+      items.forEach((item, index) => {
+        template.innerHTML = renderResultHtml(item, index);
+        const fresh = template.content.firstElementChild as HTMLElement | null;
+        if (!fresh) return;
+
+        const prev = existing.get(item.url);
+        if (prev) {
+          prev.className = fresh.className;
+          prev.setAttribute("href", fresh.getAttribute("href") || item.url);
+          prev.dataset.index = String(index);
+          prev.style.removeProperty("--i");
+          if (prev.innerHTML !== fresh.innerHTML) {
+            prev.innerHTML = fresh.innerHTML;
+          }
+          fragment.appendChild(prev);
+        } else {
+          fresh.classList.add("is-entering");
+          fresh.style.setProperty("--i", String(Math.min(enterIndex++, 8)));
+          fragment.appendChild(fresh);
+        }
+      });
+
+      resultsContainer.replaceChildren(fragment);
+    }
 
     function syncUrl(term: string) {
       if (!isSearchPage) return;
@@ -286,22 +356,18 @@ export function initSearch() {
     function setStatus(text: string) {
       if (!statusEl) return;
       statusEl.textContent = text;
-      statusEl.hidden = !text;
     }
 
     function clearSearch() {
-      requestId++;
+      const myId = ++requestId;
       searchInput.value = "";
       activeIndex = -1;
 
-      if (resultsContainer) {
-        resultsContainer.innerHTML = "";
-        resultsContainer.classList.remove("is-visible");
-      }
+      setState("idle");
+      scheduleClearResults(myId);
       setStatus("");
       clearBtn?.classList.remove("is-active");
       spinner?.classList.remove("is-active");
-      if (noResults) noResults.hidden = true;
 
       if (isFilter) {
         document
@@ -348,7 +414,7 @@ export function initSearch() {
           });
         });
 
-        if (noResults) noResults.hidden = visibleCount > 0;
+        setState(visibleCount === 0 ? "empty" : "idle");
         clearBtn?.classList.add("is-active");
         return;
       }
@@ -364,6 +430,8 @@ export function initSearch() {
       if (!pf) {
         spinner?.classList.remove("is-active");
         clearBtn?.classList.add("is-active");
+        setState("error");
+        scheduleClearResults(myId);
         setStatus("search failed to load — try reloading");
         return;
       }
@@ -383,19 +451,22 @@ export function initSearch() {
       clearBtn?.classList.add("is-active");
       activeIndex = -1;
 
-      if (noResults) noResults.hidden = total > 0;
-      if (resultsContainer) {
-        resultsContainer.innerHTML = items
-          .map((item, i) => renderResultHtml(item, i))
-          .join("");
-        resultsContainer.classList.toggle("is-visible", items.length > 0);
+      if (total === 0) {
+        if (emptyMsg) {
+          emptyMsg.textContent = `nothing matched “${trimmed}” — try a different term.`;
+        }
+        setState("empty");
+        scheduleClearResults(myId);
+        setStatus("0 results");
+        return;
       }
+
+      reconcileResults(items);
+      setState("results");
       setStatus(
-        total === 0
-          ? "0 results"
-          : total > items.length
-            ? `showing ${items.length} of ${total} results`
-            : `${total} ${total === 1 ? "result" : "results"}`,
+        total > items.length
+          ? `showing ${items.length} of ${total} results`
+          : `${total} ${total === 1 ? "result" : "results"}`,
       );
     }
 
@@ -417,20 +488,33 @@ export function initSearch() {
         return;
       }
 
-      if (!resultsContainer) return;
+      if (!resultsContainer || root.dataset.searchState !== "results") return;
       const results =
         resultsContainer.querySelectorAll<HTMLElement>(".search__result");
       if (!results.length) return;
+
+      const scrollBehavior = reducedMotion.matches ? "auto" : "smooth";
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
         activeIndex = Math.min(activeIndex + 1, results.length - 1);
         results[activeIndex]?.focus();
+        results[activeIndex]?.scrollIntoView({
+          block: "nearest",
+          behavior: scrollBehavior,
+        });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         activeIndex = Math.max(activeIndex - 1, -1);
-        if (activeIndex >= 0) results[activeIndex]?.focus();
-        else input.focus();
+        if (activeIndex >= 0) {
+          results[activeIndex]?.focus();
+          results[activeIndex]?.scrollIntoView({
+            block: "nearest",
+            behavior: scrollBehavior,
+          });
+        } else {
+          input.focus();
+        }
       }
     };
 

@@ -5,7 +5,6 @@ import Webmentions, { type SanitizedWebmention } from "../ui/Webmentions.tsx";
 import LinkLine from "./LinkLine.tsx";
 
 export interface PageFooterProps {
-  footerExtension?: string | JSX.Children;
   show_webmentions?: boolean;
   interactions?: SanitizedWebmention[];
   stats?: WebmentionStats;
@@ -13,19 +12,11 @@ export interface PageFooterProps {
 }
 
 export default function PageFooter({
-  footerExtension,
   show_webmentions,
   interactions,
   stats,
   syndication,
 }: PageFooterProps) {
-  const extensionNode =
-    typeof footerExtension === "string"
-      ? footerExtension.trim()
-        ? { __html: footerExtension }
-        : null
-      : (footerExtension ?? null);
-
   const showInteractions = Boolean(
     show_webmentions && interactions && interactions.length > 0,
   );
@@ -35,51 +26,42 @@ export default function PageFooter({
     (stats.replies > 0 || stats.reposts > 0 || stats.likes > 0),
   );
   const hasSyndication = Boolean(syndication?.mastodon || syndication?.bluesky);
-  const hasActivity = showInteractions || showStats || hasSyndication;
 
-  if (!extensionNode && !hasActivity) return null;
+  if (!showInteractions && !showStats && !hasSyndication) return null;
 
   return (
     <footer class="page-footer">
       <div class="page-footer__meta">
-        {extensionNode && (
-          <div class="page-footer__extension">{extensionNode}</div>
-        )}
+        <div class="page-footer__activity-row">
+          {showInteractions && interactions && (
+            <LinkLine
+              label="interactions"
+              items={[
+                {
+                  icon: "at-sign",
+                  catalog: "lucide",
+                  label: summarizeWebmentions(interactions),
+                },
+                {
+                  icon: "badge-question-mark",
+                  catalog: "lucide",
+                  url: "https://indieweb.org/Webmention",
+                  label: "What’s this?",
+                },
+              ]}
+            />
+          )}
 
-        {hasActivity && (
-          <>
-            <div class="page-footer__activity-row">
-              {showInteractions && interactions && (
-                <LinkLine
-                  label="interactions"
-                  items={[
-                    {
-                      icon: "at-sign",
-                      catalog: "lucide",
-                      label: summarizeWebmentions(interactions),
-                    },
-                    {
-                      icon: "badge-question-mark",
-                      catalog: "lucide",
-                      url: "https://indieweb.org/Webmention",
-                      label: "What’s this?",
-                    },
-                  ]}
-                />
-              )}
+          <div class="page-footer__syndication">
+            <ActivityMeta
+              stats={showInteractions ? null : stats}
+              syndication={syndication}
+            />
+          </div>
+        </div>
 
-              <div class="page-footer__syndication">
-                <ActivityMeta
-                  stats={showInteractions ? null : stats}
-                  syndication={syndication}
-                />
-              </div>
-            </div>
-
-            {showInteractions && interactions && (
-              <Webmentions mentions={interactions} />
-            )}
-          </>
+        {showInteractions && interactions && (
+          <Webmentions mentions={interactions} />
         )}
       </div>
     </footer>

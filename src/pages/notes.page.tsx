@@ -33,7 +33,6 @@ export default function NotesPage({ search, comp }: Lume.Data) {
     return (
       <div class="notes-index__empty">
         <EmptyState
-          icon="message-square"
           title="no notes found"
           description="once you publish a note, it will appear on this timeline"
         />

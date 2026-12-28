@@ -117,7 +117,6 @@ export default function Feeds({
             })
           ) : (
             <EmptyState
-              icon="tag"
               title="no topics found"
               description="tags will appear here once you add them to your content"
             />

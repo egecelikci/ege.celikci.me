@@ -1,5 +1,4 @@
 import { NON_PERFORMER_ROLES } from "../../../lib/events.ts";
-import { getLinkInfo } from "../../../lib/links.ts";
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
 import Icon from "../../_components/base/Icon.tsx";
 import Gallery, { type GalleryImage } from "../../_components/ui/Gallery.tsx";
@@ -47,18 +46,6 @@ export default function EventLayout({
   const venueRel = relations.find(
     (r) => r["target-type"] === "place" && r.place,
   );
-  const urlRels = relations.filter(
-    (r) =>
-      r["target-type"] === "url" &&
-      r.url?.resource &&
-      !r.url.resource.includes("instagram.com"),
-  );
-
-  const igUrls = event.local?.instagram_url
-    ? Array.isArray(event.local.instagram_url)
-      ? event.local.instagram_url
-      : [event.local.instagram_url]
-    : [];
 
   const resolvedVideoCredits: VideoCredit[] = (videoCredits ?? []).filter(
     (c): c is VideoCredit => Boolean(c.name),
@@ -322,41 +309,6 @@ export default function EventLayout({
                 </p>
               )}
             </section>
-
-            <div class="event-page__actions" data-pagefind-ignore>
-              <div class="event-page__actions-links">
-                {igUrls.map((igUrl, index) => (
-                  <a
-                    href={igUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-minimal"
-                  >
-                    <Icon name="instagram" catalog="simpleicons" size={16} />
-                    {igUrls.length > 1
-                      ? `Instagram Post #${index + 1}`
-                      : "Instagram Post"}
-                  </a>
-                ))}
-
-                {urlRels.map((rel) => {
-                  const resource = rel.url?.resource;
-                  if (!resource) return null;
-                  const info = getLinkInfo(rel.type, resource);
-                  return (
-                    <a
-                      href={resource}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="btn-minimal"
-                    >
-                      <Icon name={info.icon} catalog={info.catalog} size={16} />
-                      {info.label}
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
           </aside>
         </div>
 

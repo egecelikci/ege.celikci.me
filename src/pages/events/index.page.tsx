@@ -1,7 +1,9 @@
 import EmptyState from "../../_components/base/EmptyState.tsx";
 import Icon from "../../_components/base/Icon.tsx";
 import EventCalendar from "../../_components/features/EventCalendar.tsx";
-import PageFooter from "../../_components/layout/PageFooter.tsx";
+import LinkLine, {
+  type LinkLineItem,
+} from "../../_components/layout/LinkLine.tsx";
 import site from "../../_data/site.ts";
 
 export const title = "events in İzmir";
@@ -33,50 +35,44 @@ export default function EventsPage({ mb_events }: Lume.Data) {
     </a>
   ) : undefined;
 
-  const footerActions = (
-    <div class="event-actions">
-      <div class="event-actions__bar">
-        <a href="/events/contribute/" class="btn-minimal">
-          <Icon name="plus-circle" catalog="lucide" size={16} />
-          <span>How to contribute to events</span>
-        </a>
-
-        <a href={`webcal://${site.host}/events.ics`} class="btn-minimal">
-          <Icon name="calendar-plus" catalog="lucide" size={16} />
-          <span>Subscribe to calendar</span>
-        </a>
-
-        {hasPast && (
-          <a href="/events/archive/" class="btn-minimal">
-            <span>View Past Events Archive</span>
-            <span class="event-actions__arrow">
-              <Icon name="arrow-right" size={16} />
-            </span>
-          </a>
-        )}
-      </div>
-    </div>
-  );
+  const utilityLinks: LinkLineItem[] = [
+    {
+      label: "contribute",
+      url: "/events/contribute/",
+      icon: "plus-circle",
+    },
+    {
+      label: "subscribe to calendar",
+      url: `webcal://${site.host}/events.ics`,
+      icon: "calendar-plus",
+    },
+    ...(hasPast
+      ? [
+          {
+            label: "past archive",
+            url: "/events/archive/",
+            icon: "arrow-right",
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
       {upcoming.length > 0 ? (
-        <EventCalendar
-          events={upcoming}
-          title="Upcoming"
-          titleRight={pastLink}
-        />
+        <EventCalendar events={upcoming} titleRight={pastLink} />
       ) : (
         <div class="event-empty">
           <EmptyState
-            icon="calendar-x"
-            title="No upcoming events found"
+            title="no upcoming events"
             description="There are currently no events listed for İzmir in the database."
           />
         </div>
       )}
 
-      <PageFooter footerExtension={footerActions} />
+      <div class="event-links">
+        <LinkLine items={utilityLinks} />
+      </div>
     </>
   );
 }

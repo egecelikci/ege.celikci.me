@@ -1,18 +1,20 @@
 @use "../utils/variables";
 
 @layer components {
-  %pill-base {
+  .btn-minimal {
     @include variables.press;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.75rem 1.5rem;
-    border-radius: 9999px;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
     border: 1px solid var(--color-border-subtle);
     background-color: var(--color-surface-subtle);
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
     text-decoration: none;
     transition:
       background-color 200ms ease,
@@ -23,13 +25,8 @@
     &:hover {
       background-color: var(--color-surface-hover);
       border-color: var(--color-primary-muted);
+      color: var(--color-text);
     }
-  }
-
-  .btn-minimal {
-    @extend %pill-base;
-    justify-content: center;
-    color: var(--color-text-muted);
 
     &:disabled {
       cursor: not-allowed;

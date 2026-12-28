@@ -37,7 +37,6 @@ export default function TagDetail({ tag, search, comp }: TagDetailProps) {
         </div>
       ) : (
         <EmptyState
-          icon="inbox"
           title="no entries found"
           description={`no pages found tagged with #${tag}`}
         />

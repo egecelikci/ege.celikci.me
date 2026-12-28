@@ -4,13 +4,11 @@ import EventCard from "./EventCard.tsx";
 
 export interface EventCalendarProps {
   events?: EnrichedMBEvent[];
-  title?: string;
   titleRight?: string | JSX.Children;
 }
 
 export default function EventCalendar({
   events = [],
-  title = "Calendar",
   titleRight,
 }: EventCalendarProps) {
   const eventsByMonth = new Map<
@@ -46,14 +44,14 @@ export default function EventCalendar({
 
   return (
     <section class="event-calendar">
-      <div class="event-calendar__header">
-        <SectionHeader title={title} rightContent={titleRight} />
-      </div>
-
       <div class="event-calendar__months">
-        {sortedMonths.map(([, monthData]) => (
+        {sortedMonths.map(([, monthData], index) => (
           <div class="event-calendar__month">
-            <SectionHeader title={monthData.label} variant="large" />
+            <SectionHeader
+              title={monthData.label}
+              variant="large"
+              rightContent={index === 0 ? titleRight : undefined}
+            />
             <div class="event-calendar__grid">
               {monthData.events.map((event) => (
                 <EventCard event={event} />

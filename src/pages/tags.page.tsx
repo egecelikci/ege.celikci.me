@@ -29,7 +29,6 @@ export default function TagsPage({ search }: Lume.Data) {
       ) : (
         <div class="tag-cloud__empty">
           <EmptyState
-            icon="tag"
             title="no topics found"
             description="tags will appear here once you add them to your posts or notes"
           />

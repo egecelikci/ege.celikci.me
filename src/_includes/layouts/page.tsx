@@ -25,7 +25,6 @@ type PageLayoutData = Lume.Data & {
   container_width?: string;
   show_webmentions?: boolean;
   syndication?: Record<string, string>;
-  footerExtension?: string | JSX.Children;
 };
 
 export default function PageLayout(data: PageLayoutData) {
@@ -58,7 +57,6 @@ export default function PageLayout(data: PageLayoutData) {
     search_bar,
     container_width = "narrow",
     show_webmentions,
-    footerExtension,
     comp,
   } = data;
 
@@ -224,7 +222,6 @@ export default function PageLayout(data: PageLayoutData) {
       </Wrapper>
 
       <PageFooter
-        footerExtension={footerExtension}
         show_webmentions={show_webmentions}
         interactions={mentionsData}
         stats={stats}

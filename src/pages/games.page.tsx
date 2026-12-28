@@ -34,7 +34,6 @@ export default function GamesPage({
   if (gameList.length === 0) {
     return (
       <EmptyState
-        icon="gamepad-2"
         title="no games synced yet"
         description="run the steam fetcher to populate the library"
       />

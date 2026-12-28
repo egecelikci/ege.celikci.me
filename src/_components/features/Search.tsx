@@ -75,6 +75,7 @@ export default function Search({
       id={`search-root-${compId}`}
       data-search-id={compId}
       data-search-mode={mode}
+      data-search-state="idle"
       data-search-cache-tag={isFilter ? undefined : build.id}
     >
       {isFilter ? (
@@ -92,26 +93,49 @@ export default function Search({
         </form>
       )}
 
-      {!isFilter && (
+      {!isFilter ? (
         <>
           <p
             id={`search-status-${compId}`}
             class="search__status"
             role="status"
             aria-live="polite"
-            hidden
           />
-          <div id={`search-results-${compId}`} class="search__results" />
+          <div class="search__stage">
+            <div id={`search-results-${compId}`} class="search__results" />
+            <div
+              id={`search-no-results-${compId}`}
+              class="search__empty"
+              aria-hidden="true"
+            >
+              <div class="search__result search__result--empty">
+                <div class="search__result-gutter">
+                  <span class="search__result-date">no matches</span>
+                </div>
+                <div class="search__result-main">
+                  <p
+                    id={`search-empty-msg-${compId}`}
+                    class="search__result-excerpt"
+                  >
+                    nothing matched — try a different term.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </>
+      ) : (
+        <div
+          id={`search-no-results-${compId}`}
+          class="search__empty search__empty--filter"
+          aria-hidden="true"
+        >
+          <EmptyState
+            title="no matches found"
+            description="try a different search term"
+          />
+        </div>
       )}
-
-      <div id={`search-no-results-${compId}`} class="search__empty" hidden>
-        <EmptyState
-          icon="search-x"
-          title="no matches found"
-          description="try a different search term"
-        />
-      </div>
     </div>
   );
 }

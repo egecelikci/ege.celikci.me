@@ -1,6 +1,7 @@
 import Icon from "./Icon.tsx";
 
 export interface EmptyStateProps {
+  /** Only rendered in framed `sm` placeholders. */
   icon?: string;
   title?: string;
   description?: string;
@@ -21,9 +22,9 @@ export default function EmptyState({
 
   return (
     <div class={className}>
-      {icon && (
-        <span class="empty-state__icon">
-          <Icon name={icon} size={20} />
+      {size === "sm" && icon && (
+        <span class="empty-state__icon" aria-hidden="true">
+          <Icon name={icon} size={18} />
         </span>
       )}
       <span class="empty-state__title">{title}</span>

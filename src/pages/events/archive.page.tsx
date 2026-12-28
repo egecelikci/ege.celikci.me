@@ -18,7 +18,6 @@ export default function EventsArchivePage({ mb_events }: Lume.Data) {
     return (
       <div class="event-empty">
         <EmptyState
-          icon="calendar-x"
           title="no past events found"
           description="the archive is currently empty"
         />
@@ -43,24 +42,28 @@ export default function EventsArchivePage({ mb_events }: Lume.Data) {
 
   return (
     <section class="event-archive">
-      <SectionHeader
-        title="Past Events"
-        rightContent={
-          <span class="typography-label text-text-muted">{past.length}</span>
-        }
-      />
-
       <div class="event-archive__years">
-        {sortedYears.map((year) => (
-          <div class="event-archive__year">
-            <SectionHeader title={year} variant="large" />
-            <div class="event-grid">
-              {(eventsByYear.get(year) ?? []).map((event) => (
-                <EventCard event={event} />
-              ))}
+        {sortedYears.map((year) => {
+          const yearEvents = eventsByYear.get(year) ?? [];
+          return (
+            <div class="event-archive__year">
+              <SectionHeader
+                title={year}
+                variant="large"
+                rightContent={
+                  <span class="typography-label text-text-muted">
+                    {yearEvents.length}
+                  </span>
+                }
+              />
+              <div class="event-grid">
+                {yearEvents.map((event) => (
+                  <EventCard event={event} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

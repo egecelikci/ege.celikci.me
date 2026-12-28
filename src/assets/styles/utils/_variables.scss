@@ -81,6 +81,7 @@ $breakpoints: (
   --shadow-elevated:
     0 10px 15px hsl(0 0% 0% / 0.1), 0 4px 6px hsl(0 0% 0% / 0.05);
   --ease-smart: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @mixin dark-palette {
