@@ -55,7 +55,7 @@ When you click the option, a form will appear. First, we enter the event's basic
 
 MusicBrainz has specific standards to maintain database quality:
 
-- **Name**: The name of the event. If the event has no official name, you should type this _manually_ in the format "Artist A & Artist B at Venue C" or "Artist A, Artist B, Artist C at Venue D". For example:
+- **Name**: The name of the event. If the event has no official name, you should type this _manually_ in the format "Artist A & Artist B at Venue C" or "Artist A, Artist B & Artist C at Venue D". For example:
   - Named events: [Byzantion Show Series #58](https://musicbrainz.org/event/8a5b924c-32c7-46f3-8af8-e2dd6cd936c3) and [infuse_archonGrid](https://musicbrainz.org/event/3a488e0b-ee8b-4599-9ad8-410f318ae32a)
   - Unnamed events: [Rektal Tuşe, Primitive Call & Taarruz at NØMADS-36](https://musicbrainz.org/event/12f8f8ee-12f4-4a3a-8dc9-1a06da788bb4)
 - **Type**: Indicates the type of event. A type other than **Concert** is rarely needed. (Not every event is a concert; if there is a different concept, you can select the appropriate type in MusicBrainz).
