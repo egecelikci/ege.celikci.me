@@ -33,6 +33,7 @@
   }
 
   .video-card__title {
+    display: block;
     font-weight: 700;
     font-size: 1.125rem;
     color: var(--color-text);
@@ -42,10 +43,6 @@
 
   .video-card--playing {
     cursor: auto;
-  }
-
-  .video-card__title {
-    display: block;
   }
 
   .video-card__play {

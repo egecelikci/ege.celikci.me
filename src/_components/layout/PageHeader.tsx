@@ -93,7 +93,11 @@ export default function PageHeader({
           data-pagefind-ignore={isUntitledNote ? "" : undefined}
         >
           {displayTitle}
-          <span class="page-header__period" data-pagefind-ignore>
+          <span
+            class="page-header__period"
+            aria-hidden="true"
+            data-pagefind-ignore
+          >
             .
           </span>
         </h1>

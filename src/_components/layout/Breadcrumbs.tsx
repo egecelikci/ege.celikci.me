@@ -93,7 +93,11 @@ export default function Breadcrumbs({
               <span itemprop="name">{site.host}</span>
             </a>
           )}
-          {trail.length > 0 && <span class="breadcrumb__sep">/</span>}
+          {trail.length > 0 && (
+            <span class="breadcrumb__sep" aria-hidden="true">
+              /
+            </span>
+          )}
         </li>
 
         {trail.map((item, index) => {
@@ -131,7 +135,12 @@ export default function Breadcrumbs({
                 </a>
               )}
               {!isLast && (
-                <span class="breadcrumb__sep breadcrumb__sep--faded">/</span>
+                <span
+                  class="breadcrumb__sep breadcrumb__sep--faded"
+                  aria-hidden="true"
+                >
+                  /
+                </span>
               )}
             </li>
           );

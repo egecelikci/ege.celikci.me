@@ -31,39 +31,37 @@ export default function PageFooter({
 
   return (
     <footer class="page-footer">
-      <div class="page-footer__meta">
-        <div class="page-footer__activity-row">
-          {showInteractions && interactions && (
-            <LinkLine
-              label="interactions"
-              items={[
-                {
-                  icon: "at-sign",
-                  catalog: "lucide",
-                  label: summarizeWebmentions(interactions),
-                },
-                {
-                  icon: "badge-question-mark",
-                  catalog: "lucide",
-                  url: "https://indieweb.org/Webmention",
-                  label: "What’s this?",
-                },
-              ]}
-            />
-          )}
-
-          <div class="page-footer__syndication">
-            <ActivityMeta
-              stats={showInteractions ? null : stats}
-              syndication={syndication}
-            />
-          </div>
-        </div>
-
+      <div class="page-footer__activity-row">
         {showInteractions && interactions && (
-          <Webmentions mentions={interactions} />
+          <LinkLine
+            label="interactions"
+            items={[
+              {
+                icon: "at-sign",
+                catalog: "lucide",
+                label: summarizeWebmentions(interactions),
+              },
+              {
+                icon: "badge-question-mark",
+                catalog: "lucide",
+                url: "https://indieweb.org/Webmention",
+                label: "What’s this?",
+              },
+            ]}
+          />
         )}
+
+        <div class="page-footer__syndication">
+          <ActivityMeta
+            stats={showInteractions ? null : stats}
+            syndication={syndication}
+          />
+        </div>
       </div>
+
+      {showInteractions && interactions && (
+        <Webmentions mentions={interactions} />
+      )}
     </footer>
   );
 }

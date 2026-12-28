@@ -19,7 +19,6 @@ type SearchBarConfig = Omit<SearchProps, "compId"> & {
 };
 
 type PageLayoutData = Lume.Data & {
-  hide_title?: boolean;
   subtitle?: string;
   search_bar?: SearchBarConfig;
   container_width?: string;
@@ -52,7 +51,6 @@ export default function PageLayout(data: PageLayoutData) {
     syndication,
     searchable,
     prose,
-    hide_title,
     search_bar,
     container_width = "narrow",
     show_webmentions,
@@ -63,11 +61,7 @@ export default function PageLayout(data: PageLayoutData) {
   const isProseArticle = type !== "note" && prose !== false;
   const Wrapper = isProseArticle ? "article" : "div";
 
-  const wrapperClasses = [
-    isProseArticle && "h-entry markdown",
-    "page-content",
-    hide_title === true && "page-content--bare",
-  ]
+  const wrapperClasses = [isProseArticle && "h-entry markdown", "page-content"]
     .filter(Boolean)
     .join(" ");
 
@@ -98,24 +92,22 @@ export default function PageLayout(data: PageLayoutData) {
 
   return (
     <Container width={container_width} classes="page-body">
-      {hide_title !== true && (
-        <PageHeader
-          title={title}
-          subtitle={subtitle}
-          description={description}
-          type={type}
-          date={date}
-          edited={edited}
-          updated={updated}
-          tag={tag}
-          tags={tagList}
-          links={links}
-          alternates={alternates}
-          lang={lang}
-          search={search}
-          searchable={isSearchable}
-        />
-      )}
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        description={description}
+        type={type}
+        date={date}
+        edited={edited}
+        updated={updated}
+        tag={tag}
+        tags={tagList}
+        links={links}
+        alternates={alternates}
+        lang={lang}
+        search={search}
+        searchable={isSearchable}
+      />
 
       {search_bar && (
         <div class="page-search" data-pagefind-ignore>
@@ -173,8 +165,10 @@ export default function PageLayout(data: PageLayoutData) {
           <Note images={images}>{children}</Note>
         ) : type === "tag" && tag ? (
           <TagDetail tag={tag} search={search} comp={comp} />
+        ) : prose !== false ? (
+          <div class="e-content">{children}</div>
         ) : (
-          <div class={prose !== false ? "e-content" : ""}>{children}</div>
+          children
         )}
 
         {showLinkLines && (

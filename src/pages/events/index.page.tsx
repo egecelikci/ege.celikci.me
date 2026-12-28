@@ -1,5 +1,4 @@
 import EmptyState from "../../_components/base/EmptyState.tsx";
-import Icon from "../../_components/base/Icon.tsx";
 import EventCalendar from "../../_components/features/EventCalendar.tsx";
 import LinkLine, {
   type LinkLineItem,
@@ -26,15 +25,6 @@ export default function EventsPage({ mb_events }: Lume.Data) {
   const upcoming = mb_events?.upcoming ?? [];
   const hasPast = (mb_events?.past?.length ?? 0) > 0;
 
-  const pastLink = hasPast ? (
-    <a href="/events/archive/" class="precision-link">
-      <span>Past</span>
-      <span class="reveal-slide-right">
-        <Icon name="arrow-right" size={12} classes="stroke-1.5" />
-      </span>
-    </a>
-  ) : undefined;
-
   const utilityLinks: LinkLineItem[] = [
     {
       label: "contribute",
@@ -60,7 +50,7 @@ export default function EventsPage({ mb_events }: Lume.Data) {
   return (
     <>
       {upcoming.length > 0 ? (
-        <EventCalendar events={upcoming} titleRight={pastLink} />
+        <EventCalendar events={upcoming} />
       ) : (
         <div class="event-empty">
           <EmptyState

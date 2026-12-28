@@ -20,9 +20,7 @@ export default function Note({ images, children }: NoteProps) {
         />
       )}
 
-      <div class="note__body">
-        <div class="e-content markdown">{children}</div>
-      </div>
+      <div class="e-content markdown">{children}</div>
     </article>
   );
 }

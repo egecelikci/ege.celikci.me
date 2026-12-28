@@ -198,11 +198,7 @@
       transition: transform 300ms ease;
     }
 
-    .media--more {
-      .alt-badge {
-        display: none;
-      }
-
+    &.media--more {
       &:hover .media-more {
         background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
       }

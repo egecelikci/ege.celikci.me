@@ -18,6 +18,11 @@
     text-wrap: balance;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
   a:not([class]) {
     color: var(--color-primary);
     text-decoration: underline;

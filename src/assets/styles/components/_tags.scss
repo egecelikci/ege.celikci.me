@@ -7,7 +7,6 @@
     font-weight: 700;
     color: var(--color-text-dim);
     text-decoration: none;
-    box-shadow: none !important;
     transition: color 200ms ease;
 
     @media (hover: hover) and (pointer: fine) {
@@ -18,10 +17,6 @@
 
     .tag__hash {
       opacity: 0.6;
-    }
-
-    &:not([href]):hover {
-      color: inherit;
     }
   }
 

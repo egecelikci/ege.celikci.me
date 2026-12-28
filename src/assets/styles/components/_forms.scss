@@ -37,15 +37,7 @@
 
     &:focus {
       border-color: var(--color-primary);
-      outline: none;
-      box-shadow: 0 0 0 1px var(--color-primary);
-    }
-  }
-
-  .input-focus {
-    &:focus {
-      border-color: var(--color-primary);
-      outline: none;
+      outline: 2px solid transparent;
       box-shadow: 0 0 0 1px var(--color-primary);
     }
   }
@@ -69,7 +61,7 @@
     }
 
     &:focus {
-      outline: none;
+      outline: 2px solid transparent;
       border-bottom-color: var(--color-primary);
       background-color: var(--color-surface);
     }
@@ -84,32 +76,5 @@
     resize: vertical;
     min-height: 4rem;
     max-width: 100%;
-  }
-
-  select::-webkit-scrollbar {
-    width: 6px;
-
-    &-track {
-      background-color: color-mix(
-        in srgb,
-        var(--color-border) 20%,
-        transparent
-      );
-      border-radius: 9999px;
-    }
-
-    &-thumb {
-      background-color: color-mix(
-        in srgb,
-        var(--color-text-muted) 30%,
-        transparent
-      );
-      border-radius: 9999px;
-      transition: background-color 150ms ease;
-
-      &:hover {
-        background-color: var(--color-primary-muted);
-      }
-    }
   }
 }

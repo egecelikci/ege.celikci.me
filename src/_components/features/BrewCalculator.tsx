@@ -8,7 +8,7 @@ export default function BrewCalculator() {
           id="coffee-input"
           value="500"
           step="50"
-          class="input-base input-focus brew-calculator__input"
+          class="input-base brew-calculator__input"
         />
       </label>
 

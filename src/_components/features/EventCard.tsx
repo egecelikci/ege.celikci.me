@@ -1,7 +1,7 @@
 import { type EnrichedMBEvent, extractArtists } from "../../../lib/events.ts";
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
 import EmptyState from "../base/EmptyState.tsx";
-import ListingFooter from "../ui/ListingFooter.tsx";
+import Icon from "../base/Icon.tsx";
 
 export interface EventCardProps {
   event: EnrichedMBEvent;
@@ -18,7 +18,7 @@ export default function EventCard({ event }: EventCardProps) {
   const performers = extractArtists(event.relations);
   const cardClass = [
     "event-card ledger-card",
-    isPast ? "event-card--past" : "event-card--upcoming",
+    isPast && "event-card--past",
     isCustomTitle && "event-card--custom-title",
   ]
     .filter(Boolean)
@@ -79,11 +79,15 @@ export default function EventCard({ event }: EventCardProps) {
           </div>
         </div>
 
-        <ListingFooter
-          compact
-          leftText={event.type || "event"}
-          text="details"
-        />
+        <footer class="event-card__footer">
+          <div class="event-card__footer-label">
+            {(event.type || "event").toLowerCase()}
+          </div>
+          <div class="event-card__footer-action">
+            <span>details</span>
+            <Icon name="arrow-right" size={12} />
+          </div>
+        </footer>
       </div>
     </a>
   );

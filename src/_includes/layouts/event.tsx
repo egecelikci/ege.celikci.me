@@ -231,14 +231,12 @@ export default function EventLayout({
                   {coords && (
                     <div class="event-page__map-block" data-pagefind-ignore>
                       <div class="event-page__map">
-                        <div class="event-page__map-square">
-                          <div
-                            class="venue-map"
-                            data-lat={coords.latitude}
-                            data-lng={coords.longitude}
-                            data-name={event.venueName}
-                          />
-                        </div>
+                        <div
+                          class="venue-map"
+                          data-lat={coords.latitude}
+                          data-lng={coords.longitude}
+                          data-name={event.venueName}
+                        />
                       </div>
 
                       <LinkLine label="directions" items={mapLinks} />

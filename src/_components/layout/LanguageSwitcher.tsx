@@ -15,7 +15,11 @@ export default function LanguageSwitcher({
         const isCurrent = alt.lang === lang;
         return (
           <>
-            {index > 0 && <span class="language-switcher__sep">/</span>}
+            {index > 0 && (
+              <span class="language-switcher__sep" aria-hidden="true">
+                /
+              </span>
+            )}
             <a
               href={alt.url}
               class={
