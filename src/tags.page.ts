@@ -1,5 +1,5 @@
 export const layout = "layouts/page.tsx";
-export const searchable = true;
+export const searchable = false;
 
 export default function* ({ search }: Lume.Data, { slugify }: Lume.Helpers) {
   const tags = search.values<string>("tags");

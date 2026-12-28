@@ -30,7 +30,7 @@ export default function CollagePage() {
         content="Last.fm support was removed after [Last.fm began requiring Pro for API keys](https://support.last.fm/t/121030)."
       />
 
-      <div class="collage-tool__layout">
+      <div class="collage-tool__layout" data-pagefind-ignore>
         <div class="collage-tool__controls">
           <div class="collage-tool__field">
             <label for="username" class="collage-tool__field-label">

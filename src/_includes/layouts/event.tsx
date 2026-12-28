@@ -95,7 +95,9 @@ export default function EventLayout({
           <div class="event-page__content">
             <section class="event-page__header">
               {event.isCustomTitle && event.displayTitle && (
-                <p class="event-page__custom-title">{event.displayTitle}</p>
+                <p class="event-page__custom-title" data-pagefind-ignore>
+                  {event.displayTitle}
+                </p>
               )}
 
               {event.disambiguation && (
@@ -121,7 +123,7 @@ export default function EventLayout({
                 </div>
               )}
 
-              <div class="event-page__meta-row">
+              <div class="event-page__meta-row" data-pagefind-ignore>
                 <div class="event-page__meta-col">
                   <SectionHeader title="Date & Time" />
                   <div class="event-page__meta-value">
@@ -187,7 +189,10 @@ export default function EventLayout({
                                 {rel["target-credit"] || rel.artist.name}
                               </a>
                             </div>
-                            <span class="event-page__artist-role typography-label">
+                            <span
+                              class="event-page__artist-role typography-label"
+                              data-pagefind-ignore
+                            >
                               {rel.type}
                             </span>
                           </li>
@@ -195,7 +200,9 @@ export default function EventLayout({
                     )}
                   </ul>
                 ) : (
-                  <p class="event-page__tba">Lineup TBA</p>
+                  <p class="event-page__tba" data-pagefind-ignore>
+                    Lineup TBA
+                  </p>
                 )}
               </section>
 
@@ -263,7 +270,7 @@ export default function EventLayout({
                   </div>
 
                   {coords && (
-                    <div class="event-page__map">
+                    <div class="event-page__map" data-pagefind-ignore>
                       <div class="event-page__map-square">
                         <div
                           class="venue-map"
@@ -310,11 +317,13 @@ export default function EventLayout({
                   )}
                 </div>
               ) : (
-                <p class="event-page__tba">Venue TBA</p>
+                <p class="event-page__tba" data-pagefind-ignore>
+                  Venue TBA
+                </p>
               )}
             </section>
 
-            <div class="event-page__actions">
+            <div class="event-page__actions" data-pagefind-ignore>
               <div class="event-page__actions-links">
                 {igUrls.map((igUrl, index) => (
                   <a
@@ -352,18 +361,15 @@ export default function EventLayout({
         </div>
 
         {gallery && gallery.length > 0 && (
-          <section class="event-page__gallery">
+          <section class="event-page__gallery" data-pagefind-ignore>
             <SectionHeader title="Photographs" />
             <Gallery images={gallery} />
           </section>
         )}
       </div>
 
-      {event.beginDate && (
-        <span
-          data-pagefind-meta={`date:${formatDate(event.beginDate, "yyyy-MM-dd")}`}
-          class="sr-only"
-        />
+      {event.venueName && (
+        <span data-pagefind-meta={`venue:${event.venueName}`} class="sr-only" />
       )}
     </>
   );

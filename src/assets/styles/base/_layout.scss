@@ -57,18 +57,6 @@
 
   .page-search {
     margin-block: 2rem 3rem;
-
-    &__label-row {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    &__label {
-      color: var(--color-text-muted);
-      white-space: nowrap;
-    }
   }
 
   .page-content {

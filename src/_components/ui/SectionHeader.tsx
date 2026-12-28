@@ -26,7 +26,10 @@ export default function SectionHeader({
       : (rightContent ?? null);
 
   return (
-    <div class={classes ? `section-header ${classes}` : "section-header"}>
+    <div
+      class={classes ? `section-header ${classes}` : "section-header"}
+      data-pagefind-ignore
+    >
       <Heading class={titleClass} id={id}>
         {title}
       </Heading>

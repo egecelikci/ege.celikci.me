@@ -18,6 +18,7 @@ export interface PageHeaderProps {
   alternates?: Lume.Data["alternates"];
   lang?: string;
   search: Lume.Data["search"];
+  searchable?: boolean;
 }
 
 export default function PageHeader({
@@ -34,6 +35,7 @@ export default function PageHeader({
   alternates,
   lang,
   search,
+  searchable,
 }: PageHeaderProps) {
   const formatDate = lumeHelper("date");
   const slugify = lumeHelper("slugify");
@@ -63,13 +65,20 @@ export default function PageHeader({
     }
   }
 
-  const displayTitle = type === "note" && !title ? "note" : title;
+  const isUntitledNote = type === "note" && !title;
+  const displayTitle = isUntitledNote ? "note" : title;
 
   return (
-    <section class="page-header">
+    <section
+      class="page-header"
+      data-pagefind-body={searchable ? true : undefined}
+    >
       <div class="page-header__body">
         {alternates && alternates.length > 1 && (
-          <div class="page-header__nav page-header__nav--actions">
+          <div
+            class="page-header__nav page-header__nav--actions"
+            data-pagefind-ignore
+          >
             <LanguageSwitcher alternates={alternates} lang={lang} />
           </div>
         )}
@@ -81,29 +90,35 @@ export default function PageHeader({
               : "page-header__title p-name"
           }
           itemprop="name"
+          data-pagefind-ignore={isUntitledNote ? "" : undefined}
         >
           {displayTitle}
-          <span class="page-header__period">.</span>
+          <span class="page-header__period" data-pagefind-ignore>
+            .
+          </span>
         </h1>
 
         {subtitleNode && (
           <div
             class="page-header__subtitle"
             itemprop={isDescription ? "description" : undefined}
+            data-pagefind-ignore={type === "note" ? "" : undefined}
           >
             {subtitleNode}
           </div>
         )}
 
         {tags && tags.length > 0 && (
-          <div class="page-header__tags">
+          <div class="page-header__tags" data-pagefind-ignore>
             {tags.map((t) => (
               <Tag content={t} href={`/tags/${slugify(t)}/`} />
             ))}
           </div>
         )}
 
-        {links && links.length > 0 && <LinkLine items={links} />}
+        {links && links.length > 0 && (
+          <LinkLine items={links} attributes={{ "data-pagefind-ignore": "" }} />
+        )}
       </div>
     </section>
   );

@@ -55,7 +55,7 @@ export default function Video({
         data-embed-title={title}
       >
         <span class="video-card__title">{title}</span>
-        <span class="video-card__play">
+        <span class="video-card__play" data-pagefind-ignore>
           <Icon name="play" catalog="lucide" size={16} />
           <span>Click to load video from {embed.providerName}</span>
         </span>

@@ -107,6 +107,10 @@ export default function Footer({ page, gitInfo, webrings }: FooterProps) {
               title="edit this page"
             />
 
+            <a href="/search/" class="site-footer__link">
+              search
+            </a>
+
             <a href="/feeds/" class="site-footer__link">
               feeds
             </a>

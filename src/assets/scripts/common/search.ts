@@ -1,12 +1,32 @@
 /**
- * Pagefind-powered search functionality for Lume.
+ * Pagefind-powered site search and client-side DOM filter.
  */
 
+/** One anchored heading section inside a Pagefind result. */
+export interface PagefindSubResult {
+  title: string;
+  url: string;
+  excerpt: string;
+  anchor?: {
+    element: string;
+    id: string;
+    text: string;
+    location: number;
+  };
+  weighted_locations?: Array<{ balanced_score?: number }>;
+  locations?: number[];
+}
+
 /** One result as Pagefind's `data()` returns it; `excerpt` is HTML with `<mark>` highlights. */
-interface PagefindResult {
+export interface PagefindResult {
   url: string;
   excerpt: string;
   meta: Record<string, string | undefined>;
+  sub_results?: PagefindSubResult[];
+}
+
+interface PagefindHandle {
+  data(): Promise<PagefindResult>;
 }
 
 /** The subset of the Pagefind JS API this script uses. */
@@ -18,11 +38,187 @@ interface Pagefind {
     term: string,
     options: Record<string, unknown>,
     debounceMs: number,
-  ): Promise<{ results: { data(): Promise<PagefindResult> }[] } | null>;
+  ): Promise<{ results: PagefindHandle[] } | null>;
 }
 
 /** Enough to scan on a dedicated page without loading every fragment for a one-letter query. */
 const MAX_RESULTS = 20;
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/**
+ * Format an ISO `YYYY-MM-DD` date string as `dd MMM yyyy` without timezone drift.
+ *
+ * @param iso - Date string from `data-pagefind-meta="date:..."`.
+ * @returns Formatted date string, or the original value if not ISO `YYYY-MM-DD`.
+ */
+export function formatSearchDate(iso?: string): string {
+  if (!iso) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return iso;
+  const month = MONTHS[Number(match[2]) - 1];
+  return month ? `${match[3]} ${month} ${match[1]}` : iso;
+}
+
+/**
+ * Normalize text for accent- and punctuation-insensitive client-side filtering.
+ *
+ * @param str - Raw query or haystack text.
+ * @returns Lowercased, diacritic-free string without separators.
+ */
+export function normalizeQuery(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s\-_.]/g, "");
+}
+
+/** Escape plain text before interpolation into result markup. */
+export function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Pick the highest-scoring anchored section for long pages, or `null` when the match is at page level. */
+export function pickSubResult(
+  item: PagefindResult,
+): { url: string; section: string; excerpt: string } | null {
+  if (item.meta.type !== "page" || !item.sub_results?.length) return null;
+
+  let best = item.sub_results[0];
+  let bestScore = -1;
+  for (const sub of item.sub_results) {
+    const score = sub.weighted_locations?.length
+      ? sub.weighted_locations.reduce(
+          (sum, loc) => sum + (loc.balanced_score ?? 1),
+          0,
+        )
+      : (sub.locations?.length ?? 0);
+    if (score > bestScore) {
+      best = sub;
+      bestScore = score;
+    }
+  }
+
+  const section = best.title?.trim();
+  const pageTitle = item.meta.title?.trim();
+  if (
+    !best.anchor?.id ||
+    !section ||
+    section.toLowerCase() === pageTitle?.toLowerCase()
+  ) {
+    return null;
+  }
+
+  return {
+    url: best.url || item.url,
+    section,
+    excerpt: best.excerpt || item.excerpt,
+  };
+}
+
+/**
+ * Render one Pagefind result as a unified two-column ledger row matching `EntryRow`.
+ *
+ * @param item - Resolved Pagefind result data.
+ * @param index - Zero-based index for keyboard navigation.
+ * @returns HTML string for the result anchor.
+ */
+export function renderResultHtml(item: PagefindResult, index: number): string {
+  const type = item.meta.type || "page";
+  const sub = pickSubResult(item);
+  const safeUrl = escapeHtml(sub?.url || item.url);
+  const safeIso = item.meta.date ? escapeHtml(item.meta.date) : "";
+  const formattedDate = formatSearchDate(item.meta.date);
+  const safeType = escapeHtml(type);
+  const safeLang = item.meta.lang ? escapeHtml(item.meta.lang) : "";
+  const isUntitled = item.meta.untitled === "true";
+  const safeTitle = escapeHtml(item.meta.title || "untitled");
+  const safeSection = sub ? escapeHtml(sub.section) : "";
+  const rawExcerpt = (sub ? sub.excerpt : item.excerpt)?.trim() || "";
+  const photos = Number(item.meta.photos || "0");
+  const excerpt =
+    rawExcerpt || (isUntitled ? (photos > 0 ? "" : safeTitle) : "");
+
+  const gutterParts = formattedDate
+    ? [
+        `<time class="search__result-date" datetime="${safeIso}">${escapeHtml(formattedDate)}</time>`,
+        `<span class="search__result-type">${safeType}</span>`,
+      ]
+    : [
+        `<span class="search__result-date">${safeType}</span>`,
+        safeLang ? `<span class="search__result-type">${safeLang}</span>` : "",
+      ];
+
+  const tags = (item.meta.tags || "")
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  const footParts: string[] = [];
+  if (type === "page") {
+    footParts.push(
+      `<span class="search__result-path">${escapeHtml(item.url)}</span>`,
+    );
+  }
+  if (type === "event" && item.meta.venue) {
+    footParts.push(
+      `<span class="search__result-meta">${escapeHtml(item.meta.venue)}</span>`,
+    );
+  }
+  for (const tag of tags) {
+    footParts.push(`<span>#${escapeHtml(tag)}</span>`);
+  }
+  if (type === "note" && (photos > 1 || (photos === 1 && !rawExcerpt))) {
+    footParts.push(
+      `<span class="search__result-meta">${photos} ${photos === 1 ? "photo" : "photos"}</span>`,
+    );
+  }
+
+  const image = item.meta.image;
+  const showThumb = Boolean(
+    image && image.startsWith("/") && (type === "note" || type === "event"),
+  );
+  const rowClass = showThumb
+    ? "search__result search__result--media"
+    : "search__result";
+
+  return `<a href="${safeUrl}" class="${rowClass}" data-index="${index}"><div class="search__result-gutter">${gutterParts.filter(Boolean).join("")}</div><div class="search__result-main">${
+    isUntitled
+      ? ""
+      : `<h2 class="search__result-title">${safeTitle}${
+          safeSection
+            ? `<span class="search__result-section" aria-hidden="true">›</span><span class="search__result-section-name">${safeSection}</span>`
+            : ""
+        }</h2>`
+  }${excerpt ? `<p class="search__result-excerpt">${excerpt}</p>` : ""}${
+    footParts.length
+      ? `<div class="search__result-foot">${footParts.join("")}</div>`
+      : ""
+  }</div>${
+    showThumb
+      ? `<img src="${escapeHtml(image!)}" alt="" class="search__result-thumb" loading="lazy" decoding="async" />`
+      : ""
+  }</a>`;
+}
 
 export function initSearch() {
   const containers = document.querySelectorAll<HTMLElement>("[data-search-id]");
@@ -34,11 +230,12 @@ export function initSearch() {
   async function ensurePagefind(cacheTag?: string): Promise<Pagefind | null> {
     if (pagefind) return pagefind;
     try {
-      pagefind = await import(pagefindPath);
+      const mod: Pagefind = await import(pagefindPath);
       if (cacheTag) {
-        await pagefind!.options({ metaCacheTag: cacheTag });
+        await mod.options({ metaCacheTag: cacheTag });
       }
-      await pagefind!.init();
+      await mod.init();
+      pagefind = mod;
       return pagefind;
     } catch (e) {
       console.error("Pagefind failed to load:", e);
@@ -46,76 +243,102 @@ export function initSearch() {
     }
   }
 
-  function escapeHtml(str: string): string {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
   containers.forEach((root) => {
     const id = root.getAttribute("data-search-id");
     const mode = root.getAttribute("data-search-mode") || "pagefind";
-    const filtersStr = root.getAttribute("data-search-filters");
-    let filters: Record<string, unknown> | null = null;
-    if (filtersStr) {
-      try {
-        filters = JSON.parse(filtersStr);
-      } catch {
-        filters = null;
-      }
-    }
+    const isFilter = mode === "filter";
     const cacheTag = root.getAttribute("data-search-cache-tag") || undefined;
 
-    const input = root.querySelector(
+    const input = root.querySelector<HTMLInputElement>(
       `#site-search-input-${id}`,
-    ) as HTMLInputElement;
-    const resultsContainer = root.querySelector(
+    );
+    const resultsContainer = root.querySelector<HTMLElement>(
       `#search-results-${id}`,
-    ) as HTMLElement;
-    const noResults = root.querySelector(
+    );
+    const statusEl = root.querySelector<HTMLElement>(`#search-status-${id}`);
+    const noResults = root.querySelector<HTMLElement>(
       `#search-no-results-${id}`,
-    ) as HTMLElement;
-    const spinner = root.querySelector(`#search-spinner-${id}`) as HTMLElement;
-    const clearBtn = root.querySelector(`#search-clear-${id}`) as HTMLElement;
+    );
+    const spinner = root.querySelector<HTMLElement>(`#search-spinner-${id}`);
+    const clearBtn = root.querySelector<HTMLElement>(`#search-clear-${id}`);
 
-    if (!input || !resultsContainer) return;
+    if (!input) return;
+    if (!isFilter && !resultsContainer) return;
+    const searchInput = input;
+
+    const form = input.form;
+    const isSearchPage = Boolean(
+      !isFilter && form && new URL(form.action).pathname === location.pathname,
+    );
 
     let activeIndex = -1;
+    let requestId = 0;
 
-    function normalize(str: string) {
-      return str
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[\s\-_.]/g, "");
+    function syncUrl(term: string) {
+      if (!isSearchPage) return;
+      const url = new URL(location.href);
+      const trimmed = term.trim();
+      if (trimmed) url.searchParams.set("q", trimmed);
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    }
+
+    function setStatus(text: string) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.hidden = !text;
+    }
+
+    function clearSearch() {
+      requestId++;
+      searchInput.value = "";
+      activeIndex = -1;
+
+      if (resultsContainer) {
+        resultsContainer.innerHTML = "";
+        resultsContainer.classList.remove("is-visible");
+      }
+      setStatus("");
+      clearBtn?.classList.remove("is-active");
+      spinner?.classList.remove("is-active");
+      if (noResults) noResults.hidden = true;
+
+      if (isFilter) {
+        document
+          .querySelectorAll<HTMLElement>("[data-search-item]")
+          .forEach((el) => {
+            el.style.display = "";
+          });
+        document
+          .querySelectorAll<HTMLElement>(".game-list .game-group")
+          .forEach((el) => {
+            el.style.display = "";
+          });
+      } else {
+        syncUrl("");
+      }
     }
 
     async function handleSearch(term: string) {
-      if (!term || term.trim() === "") {
+      const trimmed = term.trim();
+      if (!trimmed) {
         clearSearch();
         return;
       }
 
-      if (mode === "filter") {
-        const items = document.querySelectorAll("[data-search-item]");
-        const q = normalize(term.trim());
+      if (isFilter) {
+        const items =
+          document.querySelectorAll<HTMLElement>("[data-search-item]");
+        const q = normalizeQuery(trimmed);
         let visibleCount = 0;
 
-        items.forEach((el) => {
-          const item = el as HTMLElement;
-          const haystack = normalize(item.dataset.searchData || "");
+        items.forEach((item) => {
+          const haystack = normalizeQuery(item.dataset.searchData || "");
           const isMatch = haystack.includes(q);
           item.style.display = isMatch ? "" : "none";
           if (isMatch) visibleCount++;
         });
 
-        /**
-         * Hide letter groups with no visible rows (games page only;
-         * scoped to .game-list so other filter-mode pages are unaffected).
-         */
         document.querySelectorAll(".game-list").forEach((list) => {
           list.querySelectorAll<HTMLElement>(".game-group").forEach((group) => {
             const anyVisible = Array.from(
@@ -125,113 +348,78 @@ export function initSearch() {
           });
         });
 
-        if (noResults) {
-          noResults.hidden = visibleCount > 0;
-        }
-
+        if (noResults) noResults.hidden = visibleCount > 0;
         clearBtn?.classList.add("is-active");
         return;
       }
 
-      const pf = await ensurePagefind(cacheTag);
-      if (!pf) return;
-
+      const myId = ++requestId;
+      syncUrl(trimmed);
       clearBtn?.classList.remove("is-active");
       spinner?.classList.add("is-active");
 
-      pf.preload(term);
+      const pf = await ensurePagefind(cacheTag);
+      if (myId !== requestId) return;
 
-      const search = await pf.debouncedSearch(
-        term,
-        filters ? { filters } : {},
-        150,
-      );
-      if (search === null) return;
+      if (!pf) {
+        spinner?.classList.remove("is-active");
+        clearBtn?.classList.add("is-active");
+        setStatus("search failed to load — try reloading");
+        return;
+      }
 
-      const results = await Promise.all(
+      void pf.preload(trimmed);
+
+      const search = await pf.debouncedSearch(trimmed, {}, 150);
+      if (myId !== requestId || search === null) return;
+
+      const total = search.results.length;
+      const items = await Promise.all(
         search.results.slice(0, MAX_RESULTS).map((r) => r.data()),
       );
+      if (myId !== requestId) return;
 
       spinner?.classList.remove("is-active");
       clearBtn?.classList.add("is-active");
-      renderResults(results);
-    }
-
-    function clearSearch() {
-      input.value = "";
-      resultsContainer.innerHTML = "";
-      resultsContainer.classList.remove("is-visible");
-      clearBtn?.classList.remove("is-active");
-      spinner?.classList.remove("is-active");
-      if (noResults) noResults.hidden = true;
-
-      if (mode === "filter") {
-        const items = document.querySelectorAll("[data-search-item]");
-        items.forEach((el) => ((el as HTMLElement).style.display = ""));
-        document
-          .querySelectorAll(".game-list .game-group")
-          .forEach((el) => ((el as HTMLElement).style.display = ""));
-      }
-
       activeIndex = -1;
-    }
 
-    function renderResults(results: PagefindResult[]) {
-      if (noResults) {
-        noResults.hidden = results.length > 0;
-      }
-
-      if (results.length === 0) {
-        resultsContainer.innerHTML = "";
-      } else {
-        resultsContainer.innerHTML = results
-          .map((item, index) => {
-            const safeTitle = escapeHtml(item.meta.title || "Untitled");
-            const safeUrl = escapeHtml(item.url);
-            const safeDate = item.meta.date ? escapeHtml(item.meta.date) : "";
-            return `
-          <a href="${safeUrl}"
-             class="search__result"
-             data-index="${index}">
-            <div class="search__result__body">
-              <div class="search__result__head">
-                <h3 class="search__result__title">
-                  <span>${safeTitle}</span>
-                </h3>
-                ${
-                  safeDate
-                    ? `<time class="search__result__date">${safeDate}</time>`
-                    : ""
-                }
-              </div>
-              <p class="search__result__excerpt">
-                ${item.excerpt || ""}
-              </p>
-            </div>
-          </a>
-        `;
-          })
+      if (noResults) noResults.hidden = total > 0;
+      if (resultsContainer) {
+        resultsContainer.innerHTML = items
+          .map((item, i) => renderResultHtml(item, i))
           .join("");
+        resultsContainer.classList.toggle("is-visible", items.length > 0);
       }
-
-      resultsContainer.classList.add("is-visible");
-
-      activeIndex = -1;
+      setStatus(
+        total === 0
+          ? "0 results"
+          : total > items.length
+            ? `showing ${items.length} of ${total} results`
+            : `${total} ${total === 1 ? "result" : "results"}`,
+      );
     }
+
     input.addEventListener("focus", () => {
-      if (mode !== "filter") {
-        ensurePagefind(cacheTag);
-      }
+      if (!isFilter) void ensurePagefind(cacheTag);
     });
-    input.addEventListener("input", (e) =>
-      handleSearch((e.target as HTMLInputElement).value),
-    );
-    clearBtn?.addEventListener("click", clearSearch);
+    input.addEventListener("input", (e) => {
+      void handleSearch((e.target as HTMLInputElement).value);
+    });
+    clearBtn?.addEventListener("click", () => {
+      clearSearch();
+      input.focus();
+    });
 
     const handleKeyNav = (e: KeyboardEvent) => {
-      const results = resultsContainer.querySelectorAll(
-        ".search__result",
-      ) as NodeListOf<HTMLElement>;
+      if (e.key === "Escape") {
+        clearSearch();
+        input.blur();
+        return;
+      }
+
+      if (!resultsContainer) return;
+      const results =
+        resultsContainer.querySelectorAll<HTMLElement>(".search__result");
       if (!results.length) return;
 
       if (e.key === "ArrowDown") {
@@ -243,61 +431,37 @@ export function initSearch() {
         activeIndex = Math.max(activeIndex - 1, -1);
         if (activeIndex >= 0) results[activeIndex]?.focus();
         else input.focus();
-      } else if (e.key === "Enter" && activeIndex >= 0) {
-        e.preventDefault();
-        results[activeIndex].click();
-      } else if (e.key === "Escape") {
-        clearSearch();
-        input.blur();
       }
     };
 
     input.addEventListener("keydown", handleKeyNav);
+    resultsContainer?.addEventListener("keydown", handleKeyNav);
 
-    if (mode !== "filter") {
-      const form = input.form;
-      // On the search page itself, search in place and keep the URL shareable instead of reloading.
+    if (!isFilter) {
       form?.addEventListener("submit", (e) => {
-        if (new URL(form.action).pathname !== location.pathname) return;
+        if (!isSearchPage) return;
         e.preventDefault();
-        const url = new URL(location.href);
-        url.searchParams.set("q", input.value);
-        history.replaceState(null, "", url);
-        handleSearch(input.value);
+        void handleSearch(input.value);
       });
 
       const query = new URLSearchParams(location.search).get("q");
       if (query) {
         input.value = query;
-        handleSearch(query);
+        void handleSearch(query);
       }
     }
-    resultsContainer.addEventListener("keydown", handleKeyNav);
-
-    /** Handle clicks outside to close results */
-    document.addEventListener("click", (e) => {
-      if (!root.contains(e.target as Node)) {
-        resultsContainer.classList.remove("is-visible");
-      } else if (input.value.trim() !== "") {
-        resultsContainer.classList.add("is-visible");
-      }
-    });
   });
 
-  /** Global Keyboard (/) */
   document.addEventListener("keydown", (e) => {
-    /**
-     * If multiple search boxes exist, we just focus the first one for the "/" shortcut
-     * unless one is specifically targeted (e.g. by being in the viewport).
-     */
-    const mainInput = document.querySelector(
+    const mainInput = document.querySelector<HTMLInputElement>(
       'input[type="search"]',
-    ) as HTMLInputElement;
-
+    );
+    const active = document.activeElement as HTMLElement | null;
     if (
       e.key === "/" &&
-      document.activeElement !== mainInput &&
-      !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
+      active !== mainInput &&
+      !active?.isContentEditable &&
+      !["INPUT", "TEXTAREA", "SELECT"].includes(active?.tagName || "")
     ) {
       e.preventDefault();
       mainInput?.focus();

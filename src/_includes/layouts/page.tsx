@@ -16,14 +16,12 @@ export const layout = "layouts/base.tsx";
 
 type SearchBarConfig = Omit<SearchProps, "compId"> & {
   id?: string;
-  label?: string;
 };
 
 type PageLayoutData = Lume.Data & {
   hide_title?: boolean;
   subtitle?: string;
   search_bar?: SearchBarConfig;
-  hide_layout_search?: boolean;
   container_width?: string;
   show_webmentions?: boolean;
   syndication?: Record<string, string>;
@@ -58,7 +56,6 @@ export default function PageLayout(data: PageLayoutData) {
     prose,
     hide_title,
     search_bar,
-    hide_layout_search,
     container_width = "narrow",
     show_webmentions,
     footerExtension,
@@ -93,8 +90,13 @@ export default function PageLayout(data: PageLayoutData) {
         ) as SanitizedWebmention[])
       : [];
 
-  const isoNoteDate =
-    type === "note" && date ? formatDate(date, "yyyy-MM-dd") : undefined;
+  const isSearchable = searchable !== false;
+  const pagefindType =
+    type === "note" ? "note" : type === "event" ? "event" : "page";
+  const isoItemDate =
+    (type === "note" || type === "event") && date
+      ? formatDate(date, "yyyy-MM-dd")
+      : undefined;
   const tagList = Array.isArray(tags) ? tags : tags ? [tags] : undefined;
 
   return (
@@ -114,23 +116,16 @@ export default function PageLayout(data: PageLayoutData) {
           alternates={alternates}
           lang={lang}
           search={search}
+          searchable={isSearchable}
         />
       )}
 
-      {search_bar && !hide_layout_search && (
-        <div class="page-search">
-          {search_bar.label && (
-            <div class="page-search__label-row">
-              <span class="page-search__label typography-label">
-                {search_bar.label}
-              </span>
-            </div>
-          )}
+      {search_bar && (
+        <div class="page-search" data-pagefind-ignore>
           <Search
             compId={search_bar.id || "page-search"}
             placeholder={search_bar.placeholder}
             mode={search_bar.mode}
-            filters={search_bar.filters}
             classes={search_bar.classes}
           />
         </div>
@@ -138,42 +133,59 @@ export default function PageLayout(data: PageLayoutData) {
 
       <Wrapper
         class={wrapperClasses}
-        data-pagefind-body={searchable !== false ? true : undefined}
+        data-pagefind-body={isSearchable ? true : undefined}
       >
+        {isSearchable && (
+          <>
+            <span data-pagefind-meta={`type:${pagefindType}`} class="sr-only" />
+            {isoItemDate && (
+              <span
+                data-pagefind-meta={`date:${isoItemDate}`}
+                data-pagefind-sort={`date:${isoItemDate}`}
+                class="sr-only"
+              />
+            )}
+            {lang && lang !== "en" && (
+              <span data-pagefind-meta={`lang:${lang}`} class="sr-only" />
+            )}
+            {tagList && tagList.length > 0 && (
+              <span
+                data-pagefind-meta={`tags:${tagList.slice(0, 3).join(",")}`}
+                class="sr-only"
+              />
+            )}
+            {type === "note" && images && images.length > 0 && (
+              <span
+                data-pagefind-meta={`photos:${images.length}`}
+                class="sr-only"
+              />
+            )}
+            {type === "note" && !title && (
+              <>
+                <span
+                  data-pagefind-meta={`title:${filters.noteTitle({ title, date })}`}
+                  class="sr-only"
+                />
+                <span data-pagefind-meta="untitled:true" class="sr-only" />
+              </>
+            )}
+          </>
+        )}
+
         {type === "note" ? (
-          <>
-            {isoNoteDate && (
-              <span
-                data-pagefind-meta={`date:${isoNoteDate}`}
-                data-pagefind-sort={`date:${isoNoteDate}`}
-                class="sr-only"
-              />
-            )}
-            {!title && (
-              <span
-                data-pagefind-meta={`title:${filters.noteTitle({ title, date })}`}
-                class="sr-only"
-              />
-            )}
-            <Note
-              note={{
-                url,
-                date,
-                title,
-                tags: tagList,
-                images,
-                content: typeof content === "string" ? content : undefined,
-              }}
-              comp={comp}
-            />
-          </>
+          <Note
+            note={{
+              url,
+              date,
+              title,
+              tags: tagList,
+              images,
+              content: typeof content === "string" ? content : undefined,
+            }}
+            comp={comp}
+          />
         ) : type === "tag" && tag ? (
-          <>
-            <div class="sr-only" data-pagefind-body>
-              {title} tag topic index. collection of items related to {tag}.
-            </div>
-            <TagDetail tag={tag} search={search} comp={comp} />
-          </>
+          <TagDetail tag={tag} search={search} comp={comp} />
         ) : (
           <div class={prose !== false ? "e-content" : ""}>{children}</div>
         )}
@@ -198,6 +210,10 @@ export default function PageLayout(data: PageLayoutData) {
               />
             )}
           </>
+        )}
+
+        {isSearchable && tagList && tagList.length > 0 && (
+          <span class="sr-only">{tagList.join(" ")}</span>
         )}
 
         <div class="p-author h-card hidden" data-pagefind-ignore="">

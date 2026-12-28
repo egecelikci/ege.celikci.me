@@ -15,12 +15,6 @@ export default function EventCard({ event }: EventCardProps) {
   const isCustomTitle = event.isCustomTitle ?? false;
   const displayTitle = event.displayTitle || event.name || "Event";
 
-  const artistNames = (event.relations ?? [])
-    .filter((r) => r["target-type"] === "artist")
-    .map((r) => r["target-credit"] || r.artist?.name)
-    .filter(Boolean)
-    .join(" ");
-
   const performers = extractArtists(event.relations);
   const cardClass = [
     "event-card ledger-card",
@@ -30,18 +24,8 @@ export default function EventCard({ event }: EventCardProps) {
     .filter(Boolean)
     .join(" ");
 
-  const searchData = [displayTitle, artistNames, event.type]
-    .filter(Boolean)
-    .join(" ");
-
   return (
-    <a
-      href={`/event/${event.id}/`}
-      id={`ev-${event.id}`}
-      data-search-item
-      data-search-data={searchData}
-      class={cardClass}
-    >
+    <a href={`/event/${event.id}/`} id={`ev-${event.id}`} class={cardClass}>
       <div class="event-card__poster">
         {posterUrl ? (
           <img

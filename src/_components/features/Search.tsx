@@ -5,32 +5,24 @@ import Icon from "../base/Icon.tsx";
 export interface SearchProps {
   compId?: string;
   placeholder?: string;
-  mode?: "pagefind" | "search" | "filter";
-  filters?: Record<string, string | string[]>;
+  mode?: "pagefind" | "filter";
   classes?: string;
 }
 
 /**
- * Interactive search in Pagefind (`search`/`pagefind`) or client-side DOM `filter` mode.
- * Search mode uses a GET form to `/search/` so Enter works without JavaScript and results are linkable.
+ * Interactive search in Pagefind (`pagefind`) or client-side DOM `filter` mode.
+ * Pagefind mode uses a GET form to `/search/` so Enter works without JavaScript and results are linkable.
  */
 export default function Search({
   compId = "main",
   placeholder = "search…",
   mode = "pagefind",
-  filters,
   classes,
 }: SearchProps) {
   const isFilter = mode === "filter";
 
   const fieldBody = (
     <>
-      <input
-        type="text"
-        class="search__trap"
-        aria-hidden="true"
-        tabindex={-1}
-      />
       {!isFilter && (
         <button type="submit" class="sr-only">
           Search
@@ -47,17 +39,23 @@ export default function Search({
         class="search__input"
         autocomplete="off"
         spellcheck="false"
-        aria-label="Search"
+        aria-label={isFilter ? "Filter" : "Search"}
       />
       <div class="search__actions">
         <div class="search__action-box">
-          <div id={`search-spinner-${compId}`} class="search__spinner">
-            <Icon
-              name="loader-circle"
-              size={14}
-              classes="animate-spin-smart text-primary"
-            />
-          </div>
+          {!isFilter && (
+            <div
+              id={`search-spinner-${compId}`}
+              class="search__spinner"
+              aria-hidden="true"
+            >
+              <Icon
+                name="loader-circle"
+                size={14}
+                classes="animate-spin-smart text-primary"
+              />
+            </div>
+          )}
           <button
             type="button"
             id={`search-clear-${compId}`}
@@ -77,11 +75,12 @@ export default function Search({
       id={`search-root-${compId}`}
       data-search-id={compId}
       data-search-mode={mode}
-      data-search-filters={filters ? JSON.stringify(filters) : ""}
-      data-search-cache-tag={build.id}
+      data-search-cache-tag={isFilter ? undefined : build.id}
     >
       {isFilter ? (
-        <div class="search__field">{fieldBody}</div>
+        <div class="search__field" role="search">
+          {fieldBody}
+        </div>
       ) : (
         <form
           class="search__field"
@@ -93,13 +92,24 @@ export default function Search({
         </form>
       )}
 
-      <div id={`search-results-${compId}`} class="search__results" />
+      {!isFilter && (
+        <>
+          <p
+            id={`search-status-${compId}`}
+            class="search__status"
+            role="status"
+            aria-live="polite"
+            hidden
+          />
+          <div id={`search-results-${compId}`} class="search__results" />
+        </>
+      )}
 
       <div id={`search-no-results-${compId}`} class="search__empty" hidden>
         <EmptyState
           icon="search-x"
           title="no matches found"
-          description="try adjusting your search terms or filters"
+          description="try a different search term"
         />
       </div>
     </div>

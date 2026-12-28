@@ -47,10 +47,11 @@
   }
 
   mark {
-    background-color: #fde047;
-    color: #000;
-    padding: 0 2px;
-    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+    color: var(--color-text);
+    font-weight: 600;
+    padding: 0 0.15em;
+    border-radius: 0.1875rem;
   }
 
   abbr[title] {

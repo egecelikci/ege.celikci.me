@@ -1,6 +1,6 @@
 export default function BrewCalculator() {
   return (
-    <div class="brew-calculator">
+    <div class="brew-calculator" data-pagefind-ignore>
       <label class="brew-calculator__field">
         <span class="brew-calculator__label">Target Volume (ml)</span>
         <input
