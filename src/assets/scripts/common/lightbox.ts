@@ -22,6 +22,7 @@ const getTemplate = (id: string): HTMLElement | null => {
 const downloadMedia = async (src: string) => {
   try {
     const res = await fetch(src);
+    if (!res.ok) throw new Error(String(res.status));
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement("a"), {
@@ -372,18 +373,29 @@ export function initLightbox() {
           { passive: true },
         );
 
+        const resetSheetDrag = () => {
+          isDragging = false;
+          sheet.style.transition = "";
+          backdrop.style.opacity = "";
+          sheet.style.translate = "";
+        };
+
         sheet.addEventListener("touchend", (e) => {
           if (!isDragging) return;
+          const diff = e.changedTouches[0].clientY - startY;
           isDragging = false;
           sheet.style.transition = "";
           backdrop.style.opacity = "";
 
-          const diff = e.changedTouches[0].clientY - startY;
           if (diff > 100 && sheet.scrollTop === 0) {
             closeAlt(true);
           } else {
             sheet.style.translate = "";
           }
+        });
+
+        sheet.addEventListener("touchcancel", () => {
+          if (isDragging) resetSheetDrag();
         });
 
         sheet.addEventListener("wheel", (e) => e.stopPropagation(), {

@@ -3,6 +3,7 @@ import EmptyState from "../_components/base/EmptyState.tsx";
 import Icon from "../_components/base/Icon.tsx";
 import SectionHeader from "../_components/ui/SectionHeader.tsx";
 import author from "../_data/author.ts";
+import build from "../_data/build.ts";
 
 export const title = "collage";
 export const description = "generate album collages from ListenBrainz";
@@ -23,6 +24,7 @@ export default function CollagePage() {
       class="collage-tool"
       data-collage-tool
       data-default-username={author.username}
+      data-worker-url={`/assets/scripts/collage-worker.js?v=${build.id}`}
     >
       <Callout
         variant="info"

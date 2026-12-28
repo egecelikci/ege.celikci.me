@@ -120,7 +120,10 @@ async function init() {
   ) as HTMLElement;
   if (collageRoot) {
     const { initCollageTool } = await import("./common/collage-tool.ts");
-    initCollageTool(collageRoot.dataset.defaultUsername || "");
+    initCollageTool(
+      collageRoot.dataset.defaultUsername || "",
+      collageRoot.dataset.workerUrl,
+    );
   }
 
   if (document.querySelector(".venue-map")) {

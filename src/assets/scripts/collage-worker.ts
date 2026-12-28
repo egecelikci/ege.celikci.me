@@ -46,8 +46,18 @@ const WORKER_DEFAULT_FONTS: { family: string; url: string; weight: string }[] =
       weight: "100 1000",
     },
     {
+      family: "DM Sans",
+      url: "/assets/fonts/dm-sans-normal-100-1000-latin-ext.woff2",
+      weight: "100 1000",
+    },
+    {
       family: "DM Mono",
       url: "/assets/fonts/dm-mono-normal-400-latin.woff2",
+      weight: "400",
+    },
+    {
+      family: "DM Mono",
+      url: "/assets/fonts/dm-mono-normal-400-latin-ext.woff2",
       weight: "400",
     },
   ];

@@ -96,7 +96,7 @@ export function initRail(rail: HTMLElement) {
   globalThis.addEventListener("scroll", onScroll, { passive: true });
   globalThis.addEventListener("resize", onScroll);
 
-  function jump(id: string, instant: boolean) {
+  function jump(id: string, instant: boolean, updateHash = true) {
     const section = sections.get(id);
     if (!section || section.offsetParent === null) return;
     const doc = document.documentElement;
@@ -108,10 +108,12 @@ export function initRail(rail: HTMLElement) {
     } else {
       section.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    history.replaceState(null, "", `#${id}`);
+    if (updateHash) history.replaceState(null, "", `#${id}`);
   }
 
   let scrubbing = false;
+  let scrubMoved = false;
+  let scrubTarget: string | null = null;
   let draggedAt = 0;
   let scrubQueued: string | null = null;
   let scrubRaf = 0;
@@ -126,32 +128,40 @@ export function initRail(rail: HTMLElement) {
     const id = targetAt(e.clientX, e.clientY);
     if (!id || !sections.has(id)) return;
     scrubbing = true;
+    scrubMoved = false;
+    scrubTarget = id;
     try {
       rail.setPointerCapture(e.pointerId);
     } catch {
       /* pointer capture unsupported */
     }
-    jump(id, true);
   });
 
   rail.addEventListener("pointermove", (e) => {
     if (!scrubbing) return;
     const id = targetAt(e.clientX, e.clientY);
-    if (!id || !sections.has(id)) return;
+    if (!id || !sections.has(id) || id === scrubTarget) return;
+    scrubMoved = true;
+    scrubTarget = id;
     scrubQueued = id;
     if (!scrubRaf) {
       scrubRaf = requestAnimationFrame(() => {
         scrubRaf = 0;
         const next = scrubQueued;
         scrubQueued = null;
-        if (next) jump(next, true);
+        if (next) jump(next, true, false);
       });
     }
   });
 
   const stop = () => {
-    if (scrubbing) draggedAt = Date.now();
+    if (scrubbing && scrubMoved) {
+      draggedAt = Date.now();
+      if (scrubTarget) history.replaceState(null, "", `#${scrubTarget}`);
+    }
     scrubbing = false;
+    scrubMoved = false;
+    scrubTarget = null;
     if (scrubRaf) cancelAnimationFrame(scrubRaf);
     scrubRaf = 0;
     scrubQueued = null;

@@ -11,7 +11,10 @@ import {
   type WorkerResponse,
 } from "../collage/types.ts";
 
-export function initCollageTool(defaultUsername: string) {
+export function initCollageTool(
+  defaultUsername: string,
+  workerUrl = "/assets/scripts/collage-worker.js",
+) {
   let canvas = document.getElementById("collage-canvas") as HTMLCanvasElement;
   const previewWrapper = document.getElementById("preview-wrapper");
   const downloadBtn = document.getElementById(
@@ -279,7 +282,7 @@ export function initCollageTool(defaultUsername: string) {
       canvas.replaceWith(newCanvas);
       canvas = newCanvas;
 
-      const worker = new Worker("/assets/scripts/collage-worker.js", {
+      const worker = new Worker(workerUrl, {
         type: "module",
       });
       currentWorker = worker;

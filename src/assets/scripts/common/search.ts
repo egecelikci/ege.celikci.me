@@ -436,15 +436,26 @@ export function initSearch() {
         return;
       }
 
-      void pf.preload(trimmed);
+      let total: number;
+      let items: PagefindResult[];
+      try {
+        const search = await pf.debouncedSearch(trimmed, {}, 150);
+        if (myId !== requestId || search === null) return;
 
-      const search = await pf.debouncedSearch(trimmed, {}, 150);
-      if (myId !== requestId || search === null) return;
-
-      const total = search.results.length;
-      const items = await Promise.all(
-        search.results.slice(0, MAX_RESULTS).map((r) => r.data()),
-      );
+        total = search.results.length;
+        items = await Promise.all(
+          search.results.slice(0, MAX_RESULTS).map((r) => r.data()),
+        );
+      } catch (e) {
+        console.error("Pagefind search failed:", e);
+        if (myId !== requestId) return;
+        spinner?.classList.remove("is-active");
+        clearBtn?.classList.add("is-active");
+        setState("error");
+        scheduleClearResults(myId);
+        setStatus("search failed — try again");
+        return;
+      }
       if (myId !== requestId) return;
 
       spinner?.classList.remove("is-active");
