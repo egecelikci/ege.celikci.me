@@ -88,7 +88,7 @@ describe("renderResultHtml", () => {
           date: "2023-07-30",
           type: "event",
           venue: "AudioDAR",
-          image: "/assets/images/posters/abc-640w.jpg",
+          image: "/assets/images/posters/abc-160x160.webp",
         },
       },
       0,
@@ -102,7 +102,10 @@ describe("renderResultHtml", () => {
       /<h2 class="search__result-title">Industrial Lesion<\/h2>/,
     );
     assert.match(html, /AudioDAR/);
-    assert.match(html, /src="\/assets\/images\/posters\/abc-640w\.jpg"/);
+    assert.match(
+      html,
+      /src="\/assets\/images\/posters\/abc-160x160\.webp" width="72" height="72"/,
+    );
   });
 
   it("omits redundant title for untitled notes and shows tags + photo count", () => {

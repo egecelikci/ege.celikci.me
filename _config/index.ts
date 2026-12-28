@@ -122,19 +122,6 @@ export default function () {
       )
       .use(pwa())
       .use(
-        pagefind({
-          outputPath: "/pagefind",
-          // search.ts drives the JS API; the component UI injects an inline script that the CSP blocks, and v4 turns it on by default.
-          componentUI: false,
-          indexing: {
-            rootSelector: "html",
-            verbose: false,
-            // One Turkish page would otherwise get its own index that English pages never search.
-            forceLanguage: "en",
-          },
-        }),
-      )
-      .use(
         googleFonts({
           fonts:
             "https://fonts.google.com/share?selection.family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500|DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000",
@@ -145,6 +132,20 @@ export default function () {
         }),
       )
       .use(assets())
+      // Registered after assets() so Pagefind indexes post-picture() HTML and 160×160 search thumbnails instead of raw originals.
+      .use(
+        pagefind({
+          outputPath: "/pagefind",
+          // search.ts drives the JS API; the component UI injects an inline script that the CSP blocks, and v4 turns it on by default.
+          componentUI: false,
+          indexing: {
+            rootSelector: "main",
+            verbose: false,
+            // One Turkish page would otherwise get its own index that English pages never search.
+            forceLanguage: "en",
+          },
+        }),
+      )
       .use(qrCodes())
       .use(feeds())
       .use(markdown())

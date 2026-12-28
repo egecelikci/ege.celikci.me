@@ -215,7 +215,7 @@ export function renderResultHtml(item: PagefindResult, index: number): string {
       : ""
   }</div>${
     showThumb
-      ? `<img src="${escapeHtml(image!)}" alt="" class="search__result-thumb" loading="lazy" decoding="async" />`
+      ? `<img src="${escapeHtml(image!)}" width="72" height="72" alt="" class="search__result-thumb" loading="lazy" decoding="async" />`
       : ""
   }</a>`;
 }
