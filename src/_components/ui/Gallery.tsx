@@ -1,16 +1,48 @@
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
-import Icon from "../base/Icon.tsx";
+
+export interface GalleryPhotographer {
+  name?: string;
+  url?: string;
+}
 
 export interface GalleryImage {
   src: string;
   alt?: string;
   width?: number;
   height?: number;
-  photographer?: { name?: string };
+  photographer?: GalleryPhotographer;
 }
 
 export interface GalleryProps {
   images?: GalleryImage[];
+}
+
+interface GalleryGroup {
+  photographer?: GalleryPhotographer;
+  images: GalleryImage[];
+}
+
+/** Group photos by photographer while preserving order so credits appear once instead of over every image. */
+function groupByPhotographer(images: GalleryImage[]): GalleryGroup[] {
+  const groups: GalleryGroup[] = [];
+  const byName = new Map<string, GalleryGroup>();
+
+  for (const image of images) {
+    const key = image.photographer?.name?.trim() || "";
+    const existing = byName.get(key);
+    if (existing) {
+      existing.images.push(image);
+    } else {
+      const group: GalleryGroup = {
+        photographer: key ? image.photographer : undefined,
+        images: [image],
+      };
+      byName.set(key, group);
+      groups.push(group);
+    }
+  }
+
+  return groups;
 }
 
 export default function Gallery({ images }: GalleryProps) {
@@ -18,56 +50,80 @@ export default function Gallery({ images }: GalleryProps) {
 
   const url = lumeHelper("url");
   const slugify = lumeHelper("slugify");
-  const isSingle = images.length === 1;
+  const groups = groupByPhotographer(images);
+  const multipleGroups = groups.length > 1;
 
   return (
-    <div
-      class={isSingle ? "gallery gallery--single" : "gallery"}
-      data-lightbox-group={slugify(images[0].src)}
-    >
-      {images.map((image, i) => {
-        const alt = image.alt?.trim();
-        return (
-          <div class="gallery__item">
-            <a
-              href={url(image.src)}
-              data-pswp-width={image.width}
-              data-pswp-height={image.height}
-              data-cropped="true"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={
-                alt ? `View larger image: ${image.alt}` : "View larger image"
-              }
-              class="lightbox-trigger ledger-card gallery__link gallery__link--square"
-            >
-              <img
-                src={url(image.src)}
-                alt={image.alt ?? ""}
-                image-size
-                transform-images="avif webp jpg 640 1280 1920"
-                sizes="(max-width: 48rem) 100vw, 46rem"
-                class="gallery__img"
-                loading="lazy"
-                decoding="async"
-              />
-              {alt && <span class="sr-only">{image.alt}</span>}
-            </a>
+    <div class="gallery" data-lightbox-group={slugify(images[0].src)}>
+      {groups.map((group) => {
+        const isSingle = group.images.length === 1;
+        const credit = group.photographer?.name;
+        const creditUrl = group.photographer?.url;
 
-            {images.length > 1 && (
-              <div class="gallery__overlay">
-                <div class="gallery__overlay-row">
-                  <Icon name="layers" size={12} />
-                  <span>
-                    {i + 1} / {images.length}
-                  </span>
-                </div>
+        return (
+          <div class="gallery__group">
+            {credit && (
+              <div class="gallery__byline">
+                <span>
+                  {multipleGroups ? "" : "photos by "}
+                  {creditUrl ? (
+                    <a
+                      href={creditUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="gallery__author"
+                    >
+                      {credit}
+                    </a>
+                  ) : (
+                    <span class="gallery__author">{credit}</span>
+                  )}
+                </span>
+                {multipleGroups && (
+                  <span class="gallery__count">{group.images.length}</span>
+                )}
               </div>
             )}
 
-            {image.photographer?.name && (
-              <span class="gallery__credit">{image.photographer.name}</span>
-            )}
+            <div
+              class={
+                isSingle
+                  ? "gallery__grid gallery__grid--single"
+                  : "gallery__grid"
+              }
+            >
+              {group.images.map((image) => {
+                const alt = image.alt?.trim();
+                return (
+                  <a
+                    href={url(image.src)}
+                    data-pswp-width={image.width}
+                    data-pswp-height={image.height}
+                    data-cropped="true"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={
+                      alt
+                        ? `View larger image: ${image.alt}`
+                        : "View larger image"
+                    }
+                    class="lightbox-trigger gallery__tile"
+                  >
+                    <img
+                      src={url(image.src)}
+                      alt={image.alt ?? ""}
+                      image-size
+                      transform-images="avif webp jpg 640 1280 1920"
+                      sizes="(max-width: 40rem) 50vw, 16rem"
+                      class="gallery__img"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {alt && <span class="sr-only">{image.alt}</span>}
+                  </a>
+                );
+              })}
+            </div>
           </div>
         );
       })}

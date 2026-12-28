@@ -1,6 +1,8 @@
 import { NON_PERFORMER_ROLES } from "../../../lib/events.ts";
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
-import Icon from "../../_components/base/Icon.tsx";
+import LinkLine, {
+  type LinkLineItem,
+} from "../../_components/layout/LinkLine.tsx";
 import Gallery, { type GalleryImage } from "../../_components/ui/Gallery.tsx";
 import Media from "../../_components/ui/Media.tsx";
 import SectionHeader from "../../_components/ui/SectionHeader.tsx";
@@ -52,25 +54,22 @@ export default function EventLayout({
   );
 
   const coords = venueRel?.place?.coordinates;
-  const mapLinks = coords
+  const mapLinks: LinkLineItem[] = coords
     ? [
         {
-          label: "Native App",
+          label: "maps app",
           icon: "navigation",
-          href: `geo:${coords.latitude},${coords.longitude}?q=${coords.latitude},${coords.longitude}(${encodeURIComponent(venueRel?.["target-credit"] || venueRel?.place?.name || "")})`,
-          external: false,
+          url: `geo:${coords.latitude},${coords.longitude}?q=${coords.latitude},${coords.longitude}(${encodeURIComponent(venueRel?.["target-credit"] || venueRel?.place?.name || "")})`,
         },
         {
-          label: "OpenStreetMap",
+          label: "openstreetmap",
           icon: "map",
-          href: `https://www.openstreetmap.org/?mlat=${coords.latitude}&mlon=${coords.longitude}`,
-          external: true,
+          url: `https://www.openstreetmap.org/?mlat=${coords.latitude}&mlon=${coords.longitude}`,
         },
         {
-          label: "Google Maps",
+          label: "google maps",
           icon: "map-pin",
-          href: `https://maps.google.com/maps?q=${coords.latitude},${coords.longitude}`,
-          external: true,
+          url: `https://maps.google.com/maps?q=${coords.latitude},${coords.longitude}`,
         },
       ]
     : [];
@@ -257,49 +256,19 @@ export default function EventLayout({
                   </div>
 
                   {coords && (
-                    <div class="event-page__map" data-pagefind-ignore>
-                      <div class="event-page__map-square">
-                        <div
-                          class="venue-map"
-                          data-lat={coords.latitude}
-                          data-lng={coords.longitude}
-                          data-name={event.venueName}
-                        />
-                        <div class="event-page__map-overlay" />
+                    <div class="event-page__map-block" data-pagefind-ignore>
+                      <div class="event-page__map">
+                        <div class="event-page__map-square">
+                          <div
+                            class="venue-map"
+                            data-lat={coords.latitude}
+                            data-lng={coords.longitude}
+                            data-name={event.venueName}
+                          />
+                        </div>
                       </div>
 
-                      <details class="event-page__map-nav">
-                        <summary
-                          class="event-page__map-trigger"
-                          aria-label={`Get directions to ${event.venueName}`}
-                        >
-                          <Icon name="compass" catalog="lucide" size={16} />
-                          <span class="typography-sublabel">Directions</span>
-                        </summary>
-
-                        <div
-                          class="event-page__map-menu menu menu--divided"
-                          role="menu"
-                        >
-                          {mapLinks.map((link) => (
-                            <a
-                              href={link.href}
-                              target={link.external ? "_blank" : undefined}
-                              class="menu__item"
-                              role="menuitem"
-                            >
-                              <Icon
-                                name={link.icon}
-                                catalog="lucide"
-                                size={16}
-                              />
-                              <span class="typography-sublabel">
-                                {link.label}
-                              </span>
-                            </a>
-                          ))}
-                        </div>
-                      </details>
+                      <LinkLine label="directions" items={mapLinks} />
                     </div>
                   )}
                 </div>
@@ -314,7 +283,14 @@ export default function EventLayout({
 
         {gallery && gallery.length > 0 && (
           <section class="event-page__gallery" data-pagefind-ignore>
-            <SectionHeader title="Photographs" />
+            <SectionHeader
+              title="Photographs"
+              rightContent={
+                <span class="typography-label text-text-muted">
+                  {gallery.length}
+                </span>
+              }
+            />
             <Gallery images={gallery} />
           </section>
         )}

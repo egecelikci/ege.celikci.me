@@ -93,21 +93,6 @@ async function init() {
     card.replaceWith(player);
     iframe.focus();
   });
-  /** Map directions popover: native <details>, closed on outside click or Escape. */
-  const POPOVER_SELECTOR = "details.event-page__map-nav";
-  const closePopovers = () => {
-    document
-      .querySelectorAll(`${POPOVER_SELECTOR}[open]`)
-      .forEach((el) => (el as HTMLDetailsElement).removeAttribute("open"));
-  };
-  document.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    if (target.closest(POPOVER_SELECTOR)) return;
-    closePopovers();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePopovers();
-  });
 
   if (process.env.MODE === "production") {
     await import("./common/register-serviceworker.ts");
