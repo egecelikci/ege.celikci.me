@@ -17,7 +17,6 @@ const PRELOAD_FONTS = [
 type BaseData = Lume.Data & {
   extraStyles?: string[];
   canonicalUrl?: string;
-  crumbSuffix?: string;
 };
 
 export default function BaseLayout({
@@ -33,7 +32,6 @@ export default function BaseLayout({
   noindex,
   nav,
   navigation,
-  crumbSuffix,
   page,
   gitInfo,
   children,
@@ -154,7 +152,6 @@ export default function BaseLayout({
                   title={title}
                   nav={nav}
                   navigation={navigation}
-                  crumbSuffix={crumbSuffix}
                 />
               </div>
             </Container>

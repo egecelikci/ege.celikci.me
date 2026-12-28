@@ -1,11 +1,12 @@
-import { initAperture } from "./aperture.ts";
+/**
+ * Progressive scroll-spy and desktop pointer-scrubbing for `<Rail>`.
+ * Without JS, rail anchors still work natively via CSS `scroll-behavior` and `scroll-padding-top`.
+ */
 
 export function initRail(rail: HTMLElement) {
   const links = Array.from(
     rail.querySelectorAll<HTMLAnchorElement>("a[data-target]"),
   );
-  if (links.length === 0) return;
-
   const sections = new Map<string, HTMLElement>();
   for (const link of links) {
     const id = link.dataset.target;
@@ -15,116 +16,97 @@ export function initRail(rail: HTMLElement) {
   }
   if (sections.size === 0) return;
 
+  const order = [...sections.keys()];
+  const headerEl = document.getElementById("site-header");
   const reducedMotion = globalThis.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
+  const isHorizontal = () => getComputedStyle(rail).position === "sticky";
 
-  let currentIdx = -1;
-  const order = [...sections.keys()];
-  const labels = order.map((id) => {
-    const link = links.find((l) => l.dataset.target === id);
-    return link?.dataset.label || link?.textContent.trim() || "";
-  });
+  let currentId: string | null = null;
 
-  const aperture = document.getElementById("game-current-letter");
-  const setWheel = aperture ? initAperture(aperture, labels) : null;
-
-  function setActive(idx: number) {
-    if (idx === currentIdx) return;
-    currentIdx = idx;
-    const id = order[idx];
+  function setActive(id: string) {
+    if (id === currentId) return;
+    currentId = id;
     const section = sections.get(id)!;
+    let activeLink: HTMLAnchorElement | null = null;
 
     for (const link of links) {
       const exact = link.dataset.target === id;
-      /**
-       * parent year links light up alongside their month, but only the
-       * exact target is announced as current (single aria-current per nav)
-       */
       const grouped =
         !exact &&
         link.classList.contains("rail__link--primary") &&
         link.dataset.year !== undefined &&
         section.dataset.year === link.dataset.year;
       link.classList.toggle("is-active", exact || grouped);
-      if (exact) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (exact) {
+        link.setAttribute("aria-current", "location");
+        activeLink = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
     }
-  }
 
-  /**
-   * measured header wins over the --header-height variable so zoom
-   * and custom root font sizes stay aligned with scroll-padding
-   */
-  const headerEl = document.getElementById("site-header");
-  function headerHeightPx(): number {
-    if (headerEl) return headerEl.getBoundingClientRect().height;
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--header-height")
-      .trim();
-    const num = parseFloat(raw) || 3.5;
-    if (!raw.endsWith("rem")) return num;
-    const root =
-      parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    return num * root;
+    if (activeLink && isHorizontal()) {
+      const left =
+        activeLink.offsetLeft - (rail.clientWidth - activeLink.offsetWidth) / 2;
+      rail.scrollTo({
+        left: Math.max(0, left),
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
   }
 
   function update() {
-    /**
-     * must match the html scroll-padding the anchors land on (plus a few px
-     * of slack for sub-pixel landing jitter), so rail jumps seat their
-     * letter exactly centered in the aperture
-     */
-    const line = headerHeightPx() + 4;
-    let idx = -1;
-    for (let i = 0; i < order.length; i++) {
-      if (sections.get(order[i])!.getBoundingClientRect().top - line <= 0) {
-        idx = i;
+    const visible = order.filter(
+      (id) => sections.get(id)!.offsetParent !== null,
+    );
+    if (visible.length === 0) return;
+
+    const line =
+      (headerEl?.getBoundingClientRect().height ?? 56) +
+      (isHorizontal() ? rail.getBoundingClientRect().height : 0) +
+      4;
+
+    let activePos = 0;
+    for (let i = 0; i < visible.length; i++) {
+      if (sections.get(visible[i])!.getBoundingClientRect().top - line <= 0) {
+        activePos = i;
       } else break;
     }
-    if (idx === -1) idx = 0;
     if (
       globalThis.innerHeight + globalThis.scrollY >=
       document.documentElement.scrollHeight - 2
     ) {
-      idx = order.length - 1;
+      activePos = visible.length - 1;
     }
 
-    setActive(idx);
-
-    if (idx + 1 < order.length) {
-      const cur = sections.get(order[idx])!;
-      const rel = cur.getBoundingClientRect().top - line;
-      const h = cur.offsetHeight || 1;
-      setWheel?.(idx, Math.min(Math.max(-rel / h, 0), 0.999));
-    } else {
-      setWheel?.(idx, 0);
-    }
+    setActive(visible[activePos]);
   }
 
   let ticking = false;
-  function onScroll() {
+  const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
       update();
     });
-  }
+  };
   globalThis.addEventListener("scroll", onScroll, { passive: true });
   globalThis.addEventListener("resize", onScroll);
 
-  function jump(id: string, smooth: boolean) {
+  function jump(id: string, instant: boolean) {
     const section = sections.get(id);
-    if (!section) return;
+    if (!section || section.offsetParent === null) return;
     const doc = document.documentElement;
-    if (smooth && !reducedMotion) {
-      section.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
+    if (instant || reducedMotion) {
       const prev = doc.style.scrollBehavior;
       doc.style.scrollBehavior = "auto";
       section.scrollIntoView({ block: "start" });
       doc.style.scrollBehavior = prev;
+    } else {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     history.replaceState(null, "", `#${id}`);
   }
@@ -134,42 +116,35 @@ export function initRail(rail: HTMLElement) {
   let scrubQueued: string | null = null;
   let scrubRaf = 0;
 
-  function linkAt(x: number, y: number): HTMLAnchorElement | null {
-    const el = document.elementFromPoint(x, y);
-    return (
-      (el?.closest?.("a[data-target]") as HTMLAnchorElement | null) ?? null
-    );
-  }
+  const targetAt = (x: number, y: number) =>
+    document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLAnchorElement>("a[data-target]")?.dataset.target;
 
   rail.addEventListener("pointerdown", (e) => {
-    const link = linkAt(e.clientX, e.clientY);
-    const id = link?.dataset.target;
+    if (isHorizontal()) return;
+    const id = targetAt(e.clientX, e.clientY);
     if (!id || !sections.has(id)) return;
     scrubbing = true;
     try {
       rail.setPointerCapture(e.pointerId);
     } catch {
-      /** pointer capture unsupported: scrub still works, just per-event */
+      /* pointer capture unsupported */
     }
-    jump(id, false);
+    jump(id, true);
   });
 
   rail.addEventListener("pointermove", (e) => {
     if (!scrubbing) return;
-    const link = linkAt(e.clientX, e.clientY);
-    const id = link?.dataset.target;
+    const id = targetAt(e.clientX, e.clientY);
     if (!id || !sections.has(id)) return;
-    /**
-     * coalesce rapid moves into one jump per frame: each jump forces
-     * layout (scroll + elementFromPoint), so unthrottled scrub thrashes
-     */
     scrubQueued = id;
     if (!scrubRaf) {
       scrubRaf = requestAnimationFrame(() => {
         scrubRaf = 0;
         const next = scrubQueued;
         scrubQueued = null;
-        if (next) jump(next, false);
+        if (next) jump(next, true);
       });
     }
   });
@@ -185,16 +160,13 @@ export function initRail(rail: HTMLElement) {
   rail.addEventListener("pointercancel", stop);
 
   rail.addEventListener("click", (e) => {
-    const link = (e.target as HTMLElement).closest(
+    const id = (e.target as HTMLElement).closest<HTMLAnchorElement>(
       "a[data-target]",
-    ) as HTMLAnchorElement | null;
-    const id = link?.dataset.target;
-    /** unknown target: don't intercept, let the native anchor do its job */
+    )?.dataset.target;
     if (!id || !sections.has(id)) return;
     e.preventDefault();
     if (Date.now() - draggedAt < 300) return;
-    jump(id, true);
-    /** move context to the destination so keyboard/SR users land with it */
+    jump(id, false);
     sections.get(id)?.focus({ preventScroll: true });
   });
 

@@ -3,7 +3,6 @@ export interface RailItem {
   text: string;
   variant?: "primary" | "sub" | "";
   year?: string;
-  dataLabel?: string;
   ariaLabel?: string;
 }
 
@@ -31,7 +30,6 @@ export default function Rail({
                 }
                 data-target={item.target}
                 data-year={item.year}
-                data-label={item.dataLabel}
                 aria-label={item.ariaLabel}
               >
                 {item.text}

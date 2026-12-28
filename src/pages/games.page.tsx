@@ -22,8 +22,6 @@ export const navigation = {
   parent: "/",
   title: "games",
 };
-export const crumbSuffix =
-  '<span class="breadcrumb__letter" id="game-current-letter" aria-hidden="true"><span class="breadcrumb__drum"><span class="breadcrumb__letter-face">A</span><span class="breadcrumb__letter-face">A</span></span></span>';
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -46,7 +44,6 @@ export default function GamesPage({
       ? {
           target: letter,
           text: letter,
-          dataLabel: letter,
           ariaLabel: `games starting with ${letter}`,
         }
       : { target: null, text: letter },
@@ -56,7 +53,6 @@ export default function GamesPage({
     railItems.push({
       target: "other",
       text: "#",
-      dataLabel: "#",
       ariaLabel: "games starting with other characters",
     });
   }

@@ -11,7 +11,6 @@ export interface BreadcrumbsProps {
   title?: string;
   nav: Lume.Data["nav"];
   navigation?: { parent?: string; parentTitle?: string };
-  crumbSuffix?: string;
 }
 
 function toCrumb(item: {
@@ -30,7 +29,6 @@ export default function Breadcrumbs({
   title,
   nav,
   navigation,
-  crumbSuffix,
 }: BreadcrumbsProps) {
   let items: Crumb[] = nav
     .breadcrumb(url)
@@ -138,13 +136,6 @@ export default function Breadcrumbs({
             </li>
           );
         })}
-
-        {crumbSuffix && (
-          <li class="breadcrumb__item">
-            <span class="breadcrumb__sep breadcrumb__sep--faded">#</span>
-            {{ __html: crumbSuffix }}
-          </li>
-        )}
       </ol>
     </nav>
   );
