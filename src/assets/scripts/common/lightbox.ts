@@ -43,6 +43,9 @@ export function initLightbox() {
   if (isLightboxInitialized) return;
   isLightboxInitialized = true;
 
+  const prefersReducedMotion = () =>
+    globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const lightbox = new PhotoSwipeLightbox({
     gallery: "[data-lightbox-group], .markdown",
     children: "a.lightbox-trigger, img:not(.lightbox-trigger img)",
@@ -55,11 +58,14 @@ export function initLightbox() {
     preload: [1, 2],
     closeOnVerticalDrag: true,
     mouseMovePan: true,
-    showHideAnimationType: "zoom",
-    showAnimationDuration: 200,
-    hideAnimationDuration: 200,
-    easing: "cubic-bezier(0.1, 0, 0, 1)",
-    padding: { top: 60, bottom: 60, left: 10, right: 10 },
+    showHideAnimationType: prefersReducedMotion() ? "none" : "zoom",
+    showAnimationDuration: prefersReducedMotion() ? 0 : 200,
+    hideAnimationDuration: prefersReducedMotion() ? 0 : 200,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    paddingFn: (viewportSize) =>
+      viewportSize.x >= 768
+        ? { top: 64, bottom: 64, left: 72, right: 72 }
+        : { top: 56, bottom: 56, left: 12, right: 12 },
   });
 
   lightbox.addFilter("itemData", (itemData) => {
@@ -82,7 +88,6 @@ export function initLightbox() {
 
       itemData.width = w ? parseInt(w, 10) : img?.naturalWidth || 0;
       itemData.height = h ? parseInt(h, 10) : img?.naturalHeight || 0;
-
       itemData.postUrl = anchor.getAttribute("data-post-url");
     } else if (el.tagName === "IMG") {
       const img = el as HTMLImageElement;
@@ -113,6 +118,53 @@ export function initLightbox() {
     const pswp = lightbox.pswp;
     if (!pswp) return;
 
+    let isMenuOpen = false;
+    let isSheetOpen = false;
+    let closeMoreMenuFn: (() => void) | null = null;
+    let closeAltFn: (() => void) | null = null;
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const hideChrome = () => {
+      if (isMenuOpen || isSheetOpen) return;
+      pswp.element?.classList.add("pswp--idle");
+    };
+    const wakeChrome = () => {
+      pswp.element?.classList.remove("pswp--idle");
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(hideChrome, 3000);
+    };
+
+    /** Layered Escape in capture phase so overlays close before PhotoSwipe closes the lightbox. */
+    const handleGlobalEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (isMenuOpen && closeMoreMenuFn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeMoreMenuFn();
+      } else if (isSheetOpen && closeAltFn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeAltFn();
+      }
+    };
+
+    pswp.element?.addEventListener("pointermove", wakeChrome);
+    pswp.element?.addEventListener("touchstart", wakeChrome, { passive: true });
+    pswp.element?.addEventListener("keydown", wakeChrome);
+    pswp.element?.addEventListener("focusin", wakeChrome);
+    document.addEventListener("keydown", handleGlobalEscape, { capture: true });
+
+    pswp.on("destroy", () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      pswp.element?.removeEventListener("pointermove", wakeChrome);
+      pswp.element?.removeEventListener("touchstart", wakeChrome);
+      pswp.element?.removeEventListener("keydown", wakeChrome);
+      pswp.element?.removeEventListener("focusin", wakeChrome);
+      document.removeEventListener("keydown", handleGlobalEscape, {
+        capture: true,
+      });
+    });
+
     pswp.ui?.registerElement({
       name: "custom-controls",
       appendTo: "root",
@@ -121,22 +173,16 @@ export function initLightbox() {
         if (!controls) return;
 
         const closeBtn = controls.querySelector(".pswp-close-btn");
-        const moreBtn = controls.querySelector(
-          ".pswp-more-btn",
-        ) as HTMLButtonElement;
-        const moreMenu = controls.querySelector(
-          ".pswp-more-menu",
-        ) as HTMLElement;
-        const viewPost = controls.querySelector(
-          ".pswp-view-post",
-        ) as HTMLAnchorElement;
-        const openOrig = controls.querySelector(
+        const moreBtn =
+          controls.querySelector<HTMLButtonElement>(".pswp-more-btn");
+        const moreMenu = controls.querySelector<HTMLElement>(".pswp-more-menu");
+        const viewPost =
+          controls.querySelector<HTMLAnchorElement>(".pswp-view-post");
+        const openOrig = controls.querySelector<HTMLAnchorElement>(
           ".pswp-open-original",
-        ) as HTMLAnchorElement;
+        );
         const download = controls.querySelector(".pswp-download");
-        const counter = controls.querySelector(".pswp-counter") as HTMLElement;
-
-        let isMenuOpen = false;
+        const counter = controls.querySelector<HTMLElement>(".pswp-counter");
 
         const handleOutsideClick = (e: MouseEvent) => {
           if (
@@ -147,7 +193,7 @@ export function initLightbox() {
           }
         };
 
-        const closeMoreMenu = () => {
+        const closeMoreMenu = (returnFocus = false) => {
           if (!isMenuOpen) return;
           isMenuOpen = false;
           moreMenu?.classList.add(
@@ -157,17 +203,21 @@ export function initLightbox() {
           );
           moreBtn?.setAttribute("aria-expanded", "false");
           document.removeEventListener("click", handleOutsideClick);
+          if (returnFocus) moreBtn?.focus({ preventScroll: true });
+          wakeChrome();
         };
+
+        closeMoreMenuFn = () => closeMoreMenu(true);
 
         const openMoreMenu = () => {
           isMenuOpen = true;
+          wakeChrome();
           moreMenu?.classList.remove(
             "opacity-0",
             "pointer-events-none",
             "scale-95",
           );
           moreBtn?.setAttribute("aria-expanded", "true");
-
           requestAnimationFrame(() => {
             document.addEventListener("click", handleOutsideClick);
           });
@@ -186,62 +236,20 @@ export function initLightbox() {
 
         download?.addEventListener("click", () => {
           const data = pswp.currSlide?.data as PswpItem;
-          if (data?.src) downloadMedia(data.src);
+          closeMoreMenu();
+          if (data?.src) void downloadMedia(data.src);
         });
-
-        let idleTimer: ReturnType<typeof setTimeout> | null = null;
-        const showControls = () => {
-          controls.style.opacity = "1";
-          controls.style.pointerEvents = "auto";
-          if (idleTimer) clearTimeout(idleTimer);
-          idleTimer = setTimeout(hideControls, 3000);
-        };
-        const hideControls = () => {
-          if (moreMenu && !moreMenu.classList.contains("opacity-0")) return;
-          controls.style.opacity = "0";
-          controls.style.pointerEvents = "none";
-        };
-
-        const onPointerMove = showControls;
-        const onTouchStart = showControls;
-
-        pswp.element?.addEventListener("pointermove", onPointerMove);
-        pswp.element?.addEventListener("touchstart", onTouchStart);
 
         pswp.on("destroy", () => {
-          if (idleTimer) clearTimeout(idleTimer);
-          pswp.element?.removeEventListener("pointermove", onPointerMove);
-          pswp.element?.removeEventListener("touchstart", onTouchStart);
           document.removeEventListener("click", handleOutsideClick);
         });
-
-        const dots: HTMLButtonElement[] = [];
-        const dotsContainer = controls.querySelector(
-          ".pswp-dots",
-        ) as HTMLElement;
-        if (dotsContainer) {
-          const total = pswp.getNumItems();
-          for (let i = 0; i < total; i++) {
-            const dot = getTemplate("pswp-template-dot") as HTMLButtonElement;
-            if (dot) {
-              dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
-              dot.addEventListener("click", (e) => {
-                e.stopPropagation();
-                pswp.goTo(i);
-              });
-              dotsContainer.appendChild(dot);
-              dots.push(dot);
-            }
-          }
-        }
 
         pswp.on("change", () => {
           const data = pswp.currSlide?.data as PswpItem;
           if (!data) return;
 
           closeMoreMenu();
-
-          showControls();
+          wakeChrome();
 
           if (viewPost) {
             const postPath = data.postUrl
@@ -258,38 +266,14 @@ export function initLightbox() {
           if (openOrig && data.src) openOrig.href = data.src;
 
           const total = pswp.getNumItems();
-          const DOTS_THRESHOLD = 5;
-          const useCounter = total > DOTS_THRESHOLD;
-
-          if (dotsContainer) {
-            dotsContainer.classList.toggle("hidden", useCounter || total <= 1);
-            if (!useCounter && total > 1) {
-              dots.forEach((dot, i) => {
-                const active = i === pswp.currIndex;
-                dot.setAttribute("data-active", String(active));
-                dot.disabled = active;
-                dot.setAttribute(
-                  "aria-label",
-                  `Go to slide ${i + 1}${active ? " (current)" : ""}`,
-                );
-                if (active) {
-                  dot.scrollIntoView({
-                    block: "nearest",
-                    inline: "center",
-                    behavior: "smooth",
-                  });
-                }
-              });
-            }
-          }
-
           if (counter) {
-            counter.classList.toggle("hidden", !useCounter || total <= 1);
-            if (useCounter && total > 1) {
+            counter.classList.toggle("hidden", total <= 1);
+            if (total > 1) {
               counter.textContent = `${pswp.currIndex + 1} / ${total}`;
             }
           }
         });
+
         el.appendChild(controls);
       },
     });
@@ -298,23 +282,21 @@ export function initLightbox() {
       name: "custom-alt",
       appendTo: "root",
       onInit: (el) => {
-        const altTrigger = getTemplate("pswp-template-alt") as HTMLElement;
-        const sheetWrapper = getTemplate("pswp-template-sheet") as HTMLElement;
+        const altTrigger = getTemplate("pswp-template-alt");
+        const sheetWrapper = getTemplate("pswp-template-sheet");
         if (!altTrigger || !sheetWrapper) return;
 
         const captionPreview = altTrigger.querySelector(
           ".pswp-caption-preview",
         );
-        const backdrop = sheetWrapper.querySelector(
+        const backdrop = sheetWrapper.querySelector<HTMLElement>(
           ".pswp-sheet-backdrop",
-        ) as HTMLElement;
-        const sheet = sheetWrapper.querySelector(".pswp-sheet") as HTMLElement;
+        );
+        const sheet = sheetWrapper.querySelector<HTMLElement>(".pswp-sheet");
         const content = sheetWrapper.querySelector(".pswp-sheet-content");
-        const closeSheet = sheetWrapper.querySelector(
-          ".pswp-sheet-close",
-        ) as HTMLButtonElement;
-
-        let isSheetOpen = false;
+        const closeSheet =
+          sheetWrapper.querySelector<HTMLButtonElement>(".pswp-sheet-close");
+        if (!backdrop || !sheet) return;
 
         const openAlt = (e: Event) => {
           e.stopPropagation();
@@ -323,17 +305,18 @@ export function initLightbox() {
           if (!alt || !content) return;
           content.textContent = alt;
           isSheetOpen = true;
+          wakeChrome();
           backdrop.classList.remove("opacity-0", "pointer-events-none");
           sheet.classList.remove(
             "translate-y-full",
             "opacity-0",
             "pointer-events-none",
           );
-          sheet.style.transform = "";
+          sheet.style.translate = "";
           closeSheet?.focus({ preventScroll: true });
         };
 
-        const closeAlt = () => {
+        const closeAlt = (returnFocus = false) => {
           if (!isSheetOpen) return;
           isSheetOpen = false;
           backdrop.classList.add("opacity-0", "pointer-events-none");
@@ -342,27 +325,20 @@ export function initLightbox() {
             "opacity-0",
             "pointer-events-none",
           );
-          sheet.style.transform = "";
-          (altTrigger.querySelector("button") as HTMLButtonElement)?.focus({
-            preventScroll: true,
-          });
+          sheet.style.translate = "";
+          if (returnFocus) {
+            altTrigger
+              .querySelector<HTMLButtonElement>("button")
+              ?.focus({ preventScroll: true });
+          }
+          wakeChrome();
         };
 
-        const handleKeydown = (e: KeyboardEvent) => {
-          if (e.key === "Escape" && isSheetOpen) {
-            e.stopPropagation();
-            closeAlt();
-          }
-        };
+        closeAltFn = () => closeAlt(true);
 
         altTrigger.addEventListener("click", openAlt);
-        backdrop.addEventListener("click", closeAlt);
-        closeSheet?.addEventListener("click", closeAlt);
-        document.addEventListener("keydown", handleKeydown);
-
-        pswp.on("destroy", () => {
-          document.removeEventListener("keydown", handleKeydown);
-        });
+        backdrop.addEventListener("click", () => closeAlt(true));
+        closeSheet?.addEventListener("click", () => closeAlt(true));
 
         let startY = 0;
         let isDragging = false;
@@ -385,9 +361,8 @@ export function initLightbox() {
             const diff = e.touches[0].clientY - startY;
 
             if (diff > 0 && sheet.scrollTop === 0) {
-              sheet.style.transform = `translateY(${diff}px)`;
-              const opacity = Math.max(0, 1 - diff / 300);
-              backdrop.style.opacity = opacity.toString();
+              sheet.style.translate = `0 ${diff}px`;
+              backdrop.style.opacity = String(Math.max(0, 1 - diff / 300));
             } else if (sheet.scrollTop > 0) {
               startY = e.touches[0].clientY;
             }
@@ -405,9 +380,9 @@ export function initLightbox() {
 
           const diff = e.changedTouches[0].clientY - startY;
           if (diff > 100 && sheet.scrollTop === 0) {
-            closeAlt();
+            closeAlt(true);
           } else {
-            sheet.style.transform = "";
+            sheet.style.translate = "";
           }
         });
 
@@ -420,9 +395,7 @@ export function initLightbox() {
           const alt = data?.alt?.trim() || "";
           const hasAlt = alt.length > 0;
 
-          altTrigger.classList.toggle("opacity-0", !hasAlt);
-          altTrigger.classList.toggle("pointer-events-none", !hasAlt);
-
+          altTrigger.classList.toggle("hidden", !hasAlt);
           sheetWrapper.classList.toggle("hidden", !hasAlt);
 
           if (captionPreview) captionPreview.textContent = alt;
@@ -441,8 +414,8 @@ export function initLightbox() {
         const nav = getTemplate("pswp-template-nav");
         if (!nav) return;
 
-        const prev = nav.querySelector(".pswp-prev") as HTMLButtonElement;
-        const next = nav.querySelector(".pswp-next") as HTMLButtonElement;
+        const prev = nav.querySelector<HTMLButtonElement>(".pswp-prev");
+        const next = nav.querySelector<HTMLButtonElement>(".pswp-next");
 
         const updateNav = () => {
           const total = pswp.getNumItems();

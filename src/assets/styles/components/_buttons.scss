@@ -45,20 +45,34 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 9999px;
-    background-color: color-mix(in srgb, var(--color-bg) 90%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--color-border-subtle);
     color: var(--color-text-muted);
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
     transition:
       background-color 200ms ease,
+      border-color 200ms ease,
       color 200ms ease,
+      opacity 200ms ease,
       scale 180ms ease-out;
 
     &:hover {
       color: var(--color-primary);
-      background-color: color-mix(in srgb, var(--color-bg) 100%, transparent);
+      border-color: var(--color-border);
+      background-color: var(--color-surface);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.25;
+      cursor: default;
+      pointer-events: none;
+      scale: none;
     }
   }
 }

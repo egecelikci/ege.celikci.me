@@ -2,22 +2,21 @@
   .menu {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+    border-radius: 0.5rem;
+    box-shadow: var(--shadow-elevated);
     overflow: hidden;
 
     &--divided .menu__item + .menu__item {
-      border-top: 1px solid
-        color-mix(in srgb, var(--color-border) 5%, transparent);
+      border-top: 1px solid var(--color-border-subtle);
     }
   }
 
   .menu__item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 0.875rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-text);
@@ -27,11 +26,17 @@
     text-decoration: none;
     cursor: pointer;
     transition:
-      background-color 300ms ease,
-      color 300ms ease;
+      background-color 200ms ease,
+      color 200ms ease;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+      background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+      color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
     }
   }
 }
