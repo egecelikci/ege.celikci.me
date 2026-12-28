@@ -11,10 +11,8 @@ export default {
     "assets/styles/site.css",
     "assets/styles/vendor/photoswipe.css",
     "assets/scripts/main.js",
-    // Shared chunks `main.js` imports statically, plus the two it loads on every page.
+    // Shared chunks `main.js` imports statically.
     "assets/scripts/chunks/chunk-*.js",
-    "assets/scripts/chunks/register-serviceworker-*.js",
-    "assets/scripts/chunks/touch-*.js",
     "assets/icons/icons.sprite.svg",
     // The weights the offline page preloads.
     "assets/fonts/dm-sans-normal-100-1000-latin.woff2",

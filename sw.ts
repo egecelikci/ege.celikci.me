@@ -33,9 +33,6 @@ const onlyContentTypes = (...prefixes: string[]): SerwistPlugin => ({
   },
 });
 
-/** Runtime caches renamed to drop entries stored before the content type check. */
-const RETIRED_CACHES = ["collage-covers-v1", "collage-api-v1"];
-
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   precacheOptions: {
@@ -179,6 +176,3 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
-
-// Idempotent, so running it on every worker start is cheaper than wiring an activate handler.
-void Promise.all(RETIRED_CACHES.map((name) => caches.delete(name)));

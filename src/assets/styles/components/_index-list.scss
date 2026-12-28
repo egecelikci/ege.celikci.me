@@ -69,16 +69,6 @@
             }
           }
         }
-
-        &.is-active {
-          .index-list__marker {
-            color: var(--color-primary);
-          }
-
-          .index-list__title {
-            border-color: var(--color-primary-muted);
-          }
-        }
       }
     }
 

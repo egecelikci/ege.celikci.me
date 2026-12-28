@@ -1,3 +1,6 @@
+const LIGHTBOX_SELECTOR =
+  "a.lightbox-trigger, .markdown img, [data-lightbox-group] img";
+
 let loadingPromise: Promise<void> | null = null;
 let isLightboxReady = false;
 
@@ -17,57 +20,61 @@ const loadLightbox = (): Promise<void> => {
 
 const preloadLightbox = () => loadLightbox().catch(() => {});
 
-globalThis.addEventListener("mouseover", preloadLightbox, {
-  once: true,
-  passive: true,
-});
+function bindLightbox() {
+  globalThis.addEventListener("mouseover", preloadLightbox, {
+    once: true,
+    passive: true,
+  });
 
-globalThis.addEventListener("touchstart", preloadLightbox, {
-  once: true,
-  passive: true,
-});
+  globalThis.addEventListener("touchstart", preloadLightbox, {
+    once: true,
+    passive: true,
+  });
 
-globalThis.addEventListener(
-  "click",
-  async (e) => {
-    if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
-      return;
-    }
-
-    if (isLightboxReady) return;
-
-    const target = e.target as HTMLElement;
-    const trigger = target.closest(
-      "a.lightbox-trigger, .markdown img, [data-lightbox-group] img",
-    );
-
-    if (trigger) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      try {
-        await loadLightbox();
-      } catch {
-        // Offline or a stale chunk after a deploy: fall back to opening the full image.
-        const href =
-          trigger.getAttribute("href") ?? trigger.getAttribute("src");
-        if (href) globalThis.location.assign(href);
+  globalThis.addEventListener(
+    "click",
+    async (e) => {
+      if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
         return;
       }
 
-      trigger.dispatchEvent(
-        new MouseEvent("click", {
-          bubbles: true,
-          cancelable: true,
-          view: window,
-        }),
-      );
-    }
-  },
-  { capture: true },
-);
+      if (isLightboxReady) return;
+
+      const target = e.target as HTMLElement;
+      const trigger = target.closest(LIGHTBOX_SELECTOR);
+
+      if (trigger) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        try {
+          await loadLightbox();
+        } catch {
+          // Offline or a stale chunk after a deploy: fall back to opening the full image.
+          const href =
+            trigger.getAttribute("href") ?? trigger.getAttribute("src");
+          if (href) globalThis.location.assign(href);
+          return;
+        }
+
+        trigger.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+          }),
+        );
+      }
+    },
+    { capture: true },
+  );
+}
 
 async function init() {
+  if (document.querySelector(LIGHTBOX_SELECTOR)) {
+    bindLightbox();
+  }
+
   document.addEventListener("click", (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>(
       ".video-card[data-embed-src]",
@@ -94,15 +101,22 @@ async function init() {
     iframe.focus();
   });
 
-  if (process.env.MODE === "production") {
-    await import("./common/register-serviceworker.ts");
+  if (process.env.MODE === "production" && "serviceWorker" in navigator) {
+    const registerSw = () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("[SW] Registration failed:", error);
+      });
+    };
+    if (document.readyState === "complete") {
+      registerSw();
+    } else {
+      globalThis.addEventListener("load", registerSw, { once: true });
+    }
   }
 
-  const revealItems = document.querySelector(".album-item, .h-entry");
-
-  if (revealItems) {
+  if (document.querySelector(".album-item")) {
     const { initTouchReveal } = await import("./common/touch.ts");
-    initTouchReveal(".album-item, .h-entry");
+    initTouchReveal(".album-item");
   }
 
   if (document.querySelector("[data-search-id]")) {

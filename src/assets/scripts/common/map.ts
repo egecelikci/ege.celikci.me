@@ -62,18 +62,11 @@ export function initVenueMaps() {
 
       L.marker([lat, lng], { icon }).addTo(map);
 
-      const navGroup = element.parentElement?.querySelector(".group\\/nav");
-      if (navGroup) {
-        L.DomEvent.disableClickPropagation(navGroup as HTMLElement);
-        L.DomEvent.disableScrollPropagation(navGroup as HTMLElement);
-      }
-
       const invalidate = () => map.invalidateSize();
       invalidate();
 
       requestAnimationFrame(() => setTimeout(invalidate, 300));
       document.fonts?.ready.then(() => requestAnimationFrame(invalidate));
-      self.addEventListener("resize", invalidate);
 
       element.classList.add("map-ready");
     }, 100);
