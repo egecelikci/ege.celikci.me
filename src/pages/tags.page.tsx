@@ -14,26 +14,24 @@ export default function TagsPage({ search }: Lume.Data) {
   const slugify = lumeHelper("slugify");
   const allTags = search.values<string>("tags");
 
-  return (
+  return allTags.length > 0 ? (
     <ul class="h-feed tag-cloud">
-      {allTags.length > 0 ? (
-        allTags.map((tag) => {
-          const tagCount = search.pages(`'${tag}'`).length;
-          return (
-            <li class="tag-cloud__item">
-              <Tag content={tag} href={`/tags/${slugify(tag)}/`} />
-              <span class="tag-cloud__count">{tagCount}</span>
-            </li>
-          );
-        })
-      ) : (
-        <div class="tag-cloud__empty">
-          <EmptyState
-            title="no topics found"
-            description="tags will appear here once you add them to your posts or notes"
-          />
-        </div>
-      )}
+      {allTags.map((tag) => {
+        const tagCount = search.pages(`'${tag}'`).length;
+        return (
+          <li class="tag-cloud__item">
+            <Tag content={tag} href={`/tags/${slugify(tag)}/`} />
+            <span class="tag-cloud__count">{tagCount}</span>
+          </li>
+        );
+      })}
     </ul>
+  ) : (
+    <div class="tag-cloud__empty">
+      <EmptyState
+        title="no topics found"
+        description="tags will appear here once you add them to your posts or notes"
+      />
+    </div>
   );
 }

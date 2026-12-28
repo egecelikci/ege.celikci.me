@@ -5,9 +5,6 @@ description: "a bricolage"
 container_width: narrow
 searchable: false
 prose: true
-templateEngine: [vto, md]
-# search_bar:
-#   id: home-index
 app:
   name: "Ege Çelikçi"
   short_name: "ege.celikci.me"

@@ -44,7 +44,6 @@ export default function PageLayout(data: PageLayoutData) {
     lang,
     search,
     images,
-    content,
     children,
     backlinks,
     outgoing,
@@ -171,17 +170,7 @@ export default function PageLayout(data: PageLayoutData) {
         )}
 
         {type === "note" ? (
-          <Note
-            note={{
-              url,
-              date,
-              title,
-              tags: tagList,
-              images,
-              content: typeof content === "string" ? content : undefined,
-            }}
-            comp={comp}
-          />
+          <Note images={images}>{children}</Note>
         ) : type === "tag" && tag ? (
           <TagDetail tag={tag} search={search} comp={comp} />
         ) : (

@@ -65,12 +65,14 @@ export default async function EntryRow({
   const Heading = `h${titleLevel}` as const;
   let noteHtml = "";
   if (isNote && typeof entry.content === "string") {
-    const vtoContext = { ...entry, author, site, comp };
-    noteHtml = (
-      await lumeHelper("mdRemark")(
-        await lumeHelper("vto")(entry.content, vtoContext),
-      )
-    ).trim();
+    const engine = entry.templateEngine;
+    const usesVto = Array.isArray(engine)
+      ? engine.includes("vto")
+      : engine === "vto";
+    const source = usesVto
+      ? await lumeHelper("vto")(entry.content, { ...entry, author, site, comp })
+      : entry.content;
+    noteHtml = (await lumeHelper("mdRemark")(source)).trim();
   }
   const hasBody = isNote ? noteHtml.length > 0 : Boolean(entry.description);
 

@@ -19,8 +19,8 @@ Don't hesitate to reach out to me on any of these!
 
 {{ if matrix?.url }}
 
-- [Matrix]({{ matrix.url }}) — verify [device IDs]({{ matrix.keyUrl ?? "/keys#matrix" }})
-  {{ /if }} first
+- [Matrix]({{ matrix.url }}) — verify [device IDs]({{ matrix.keyUrl ?? "/keys#matrix" }}) first
+  {{ /if }}
 
 {{ if email?.url || author.email }}
 
