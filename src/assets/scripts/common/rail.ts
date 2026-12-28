@@ -124,24 +124,31 @@ export function initRail(rail: HTMLElement) {
       ?.closest<HTMLAnchorElement>("a[data-target]")?.dataset.target;
 
   rail.addEventListener("pointerdown", (e) => {
-    if (isHorizontal()) return;
+    if (e.button !== 0 || isHorizontal()) return;
     const id = targetAt(e.clientX, e.clientY);
     if (!id || !sections.has(id)) return;
     scrubbing = true;
     scrubMoved = false;
     scrubTarget = id;
-    try {
-      rail.setPointerCapture(e.pointerId);
-    } catch {
-      /* pointer capture unsupported */
-    }
   });
 
   rail.addEventListener("pointermove", (e) => {
     if (!scrubbing) return;
+    if ((e.buttons & 1) === 0) {
+      stop();
+      return;
+    }
     const id = targetAt(e.clientX, e.clientY);
     if (!id || !sections.has(id) || id === scrubTarget) return;
-    scrubMoved = true;
+    if (!scrubMoved) {
+      scrubMoved = true;
+      // Defer capture until scrubbing starts: capturing on pointerdown retargets the subsequent click from <a> to <nav>, breaking plain clicks.
+      try {
+        rail.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer capture unsupported */
+      }
+    }
     scrubTarget = id;
     scrubQueued = id;
     if (!scrubRaf) {
@@ -166,8 +173,8 @@ export function initRail(rail: HTMLElement) {
     scrubRaf = 0;
     scrubQueued = null;
   };
-  rail.addEventListener("pointerup", stop);
-  rail.addEventListener("pointercancel", stop);
+  globalThis.addEventListener("pointerup", stop);
+  globalThis.addEventListener("pointercancel", stop);
 
   rail.addEventListener("click", (e) => {
     const id = (e.target as HTMLElement).closest<HTMLAnchorElement>(
