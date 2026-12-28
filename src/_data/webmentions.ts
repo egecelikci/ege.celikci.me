@@ -5,6 +5,7 @@
 
 import { join } from "node:path";
 import { loadState, saveState, StateError } from "../../lib/cache.ts";
+import { isProduction } from "../../lib/env.ts";
 import { WebmentionFeedSchema } from "../../lib/schemas.ts";
 import {
   type FetchPage,
@@ -66,6 +67,10 @@ async function getWebmentionsData(): Promise<WebmentionFeed> {
     if (!(error instanceof StateError)) throw error;
     console.warn(`[webmentions] ⚠️ ${error.message}; re-syncing from scratch`);
     stored = empty;
+  }
+
+  if (!isProduction) {
+    return stored;
   }
 
   const token = process.env.WEBMENTION_IO_TOKEN;

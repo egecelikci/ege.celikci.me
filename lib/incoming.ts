@@ -289,7 +289,7 @@ export function buildOutgoing(
       links.push(link);
     }
 
-    if (links.length) result.set(entry.url, links);
+    if (links.length) result.set(normalizeUrl(entry.url), links);
   }
 
   return result;

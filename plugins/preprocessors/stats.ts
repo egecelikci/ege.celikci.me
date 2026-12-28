@@ -25,6 +25,7 @@ export default function () {
           settings.url,
           pageUrl,
           (mention) => isOwnWebmention(mention, OWN_URLS),
+          page.data.syndication as Record<string, string> | undefined,
         );
 
         page.data.stats = stats;

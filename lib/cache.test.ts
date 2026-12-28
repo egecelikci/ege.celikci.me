@@ -51,7 +51,10 @@ test("loadState accepts data the schema allows", async () => {
 test("saveState refuses invalid data and leaves the previous file alone", async () => {
   await saveState(file("kept"), { version: "new" as const });
   const schema = z.object({ version: z.literal("new") });
-  await saveState(file("kept"), { version: "bad" }, schema);
+  await assert.rejects(
+    () => saveState(file("kept"), { version: "bad" }, schema),
+    { name: StateError.name, message: /Refusing to save invalid data/ },
+  );
   assert.deepEqual(JSON.parse(await readFile(file("kept"), "utf8")), {
     version: "new",
   });

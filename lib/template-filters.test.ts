@@ -196,3 +196,13 @@ test("a long mention's source cannot break out of the href", () => {
   assert.deepEqual(value.includes('"onmouseover'), false);
   assert.deepEqual(value.includes("%22onmouseover=%22"), true);
 });
+
+test("webmentionsByUrl does not mutate input entries", () => {
+  const input = mention({ content: { html: "<b>hi</b>" } });
+  const [kept] = filters.webmentionsByUrl([input], "/x/");
+  assert.equal(kept.content.value, "<b>hi</b>");
+  assert.equal(
+    (input.content as { value?: string } | null | undefined)?.value,
+    undefined,
+  );
+});

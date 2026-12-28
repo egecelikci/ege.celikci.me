@@ -3,7 +3,7 @@
  * Provides stable JSON file management with key sorting.
  */
 
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { z } from "zod";
 
@@ -70,22 +70,21 @@ export async function saveState<T>(
   if (schema) {
     const result = schema.safeParse(data);
     if (!result.success) {
-      console.error(
-        `[state] ❌ Refusing to save invalid data to ${filePath}: ${result.error.message}`,
+      throw new StateError(
+        `Refusing to save invalid data to ${filePath}: ${result.error.message}`,
       );
-      return;
     }
   }
+  const temp = `${filePath}.tmp`;
   try {
     await mkdir(dirname(filePath), { recursive: true });
     const sorted = sortObjectKeys(data);
     // Write beside the target and rename over it: an interrupted write leaves the old file whole instead of a truncated one.
-    const temp = `${filePath}.tmp`;
     await writeFile(temp, JSON.stringify(sorted, null, 2), "utf8");
     await rename(temp, filePath);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`[state] ❌ Failed to save ${filePath}:`, message);
+    await unlink(temp).catch(() => {});
+    throw error;
   }
 }
 

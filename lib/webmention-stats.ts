@@ -1,14 +1,21 @@
 /**
- * Pure helpers for computing webmention statistics for a page.
- * Kept free of side effects so they can be unit tested.
+ * Pure helpers for matching and counting webmentions for a page.
+ * Kept free of side effects so stats and rendered mentions stay in sync.
  */
 
 import type { Webmention, WebmentionFeed } from "./schemas.ts";
 
+const ALLOWED_PROPERTIES = new Set([
+  "mention-of",
+  "in-reply-to",
+  "like-of",
+  "repost-of",
+]);
+
 /** Normalize a URL for comparison: strip trailing slashes. */
 export function normalizeUrl(url: string): string {
   if (!url) return "";
-  return url.endsWith("/") ? url.slice(0, -1) : url;
+  return url.replace(/\/+$/, "");
 }
 
 export interface PageStats {
@@ -17,34 +24,74 @@ export interface PageStats {
   replies: number;
 }
 
-/** Compute like/repost/reply counts for a page URL, excluding own mentions. */
+/**
+ * Filter webmentions to the public entries belonging to one page.
+ * Shared by both page stats and rendered mention lists so counts always match.
+ */
+export function filterPageWebmentions<
+  T extends Pick<
+    Webmention,
+    "author" | "wm-target" | "wm-property" | "wm-source" | "url"
+  >,
+>(
+  webmentions: readonly T[] | undefined,
+  siteUrl: string,
+  pageUrl: string,
+  isOwnWebmention: (mention: T) => boolean,
+  syndication?: Record<string, string>,
+): T[] {
+  if (!webmentions?.length) return [];
+  const absoluteUrl = pageUrl.startsWith("http") ? pageUrl : siteUrl + pageUrl;
+  const targetUrl = normalizeUrl(absoluteUrl);
+  const syndicationUrls = syndication
+    ? Object.values(syndication).map(normalizeUrl)
+    : [];
+
+  return webmentions.filter((entry) => {
+    if (normalizeUrl(entry["wm-target"] || "") !== targetUrl) return false;
+    if (!ALLOWED_PROPERTIES.has(entry["wm-property"] || "")) return false;
+    if (isOwnWebmention(entry)) return false;
+    if (!entry.author?.name) return false;
+
+    if (syndicationUrls.length > 0) {
+      const source = normalizeUrl(entry["wm-source"] || "");
+      const entryUrl = Array.isArray(entry.url)
+        ? entry.url[0] || ""
+        : entry.url || "";
+      if (
+        syndicationUrls.includes(source) ||
+        syndicationUrls.includes(normalizeUrl(entryUrl))
+      ) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+}
+
+/** Compute like/repost/reply counts for a page URL, excluding own, nameless, and syndicated mentions. */
 export function computeWebmentionStats(
   webmentions: WebmentionFeed | undefined,
   siteUrl: string,
   pageUrl: string,
   isOwnWebmention: (mention: Webmention) => boolean,
+  syndication?: Record<string, string>,
 ): PageStats {
-  const stats: PageStats = { likes: 0, reposts: 0, replies: 0 };
+  const relevant = filterPageWebmentions(
+    webmentions?.children,
+    siteUrl,
+    pageUrl,
+    isOwnWebmention,
+    syndication,
+  );
 
-  if (webmentions?.children?.length) {
-    const absPageUrl = normalizeUrl(siteUrl + pageUrl);
-
-    const relevantMentions = webmentions.children.filter(
-      (entry: Webmention) =>
-        normalizeUrl(entry["wm-target"] || "") === absPageUrl &&
-        !isOwnWebmention(entry),
-    );
-
-    stats.likes = relevantMentions.filter(
-      (m) => m["wm-property"] === "like-of",
-    ).length;
-    stats.reposts = relevantMentions.filter(
-      (m) => m["wm-property"] === "repost-of",
-    ).length;
-    stats.replies = relevantMentions.filter((m) =>
-      ["mention-of", "in-reply-to"].includes(m["wm-property"]),
-    ).length;
-  }
-
-  return stats;
+  return {
+    likes: relevant.filter((m) => m["wm-property"] === "like-of").length,
+    reposts: relevant.filter((m) => m["wm-property"] === "repost-of").length,
+    replies: relevant.filter(
+      (m) =>
+        m["wm-property"] === "mention-of" || m["wm-property"] === "in-reply-to",
+    ).length,
+  };
 }

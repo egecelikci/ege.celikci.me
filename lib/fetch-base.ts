@@ -87,6 +87,7 @@ export class HttpClient {
           return response;
         }
 
+        await response.body?.cancel();
         lastError = new Error(
           `HTTP ${response.status}: ${response.statusText}`,
         );
@@ -136,22 +137,28 @@ export class HttpClient {
     type: "json" | "buffer",
   ): Promise<T | null> {
     try {
-      const response = await this.robustFetch(url, {
-        headers: {
-          "User-Agent": this.userAgent,
-          Accept: "application/json; charset=utf-8",
-          "Content-Type": "application/json; charset=utf-8",
-        },
-      });
+      const headers: Record<string, string> = {
+        "User-Agent": this.userAgent,
+      };
+      if (type === "json") {
+        headers.Accept = "application/json; charset=utf-8";
+      }
+
+      const response = await this.robustFetch(url, { headers });
 
       this.lastFetch = Date.now();
 
-      if (!response || !response.ok) return null;
+      if (!response) return null;
+      if (!response.ok) {
+        await response.body?.cancel();
+        return null;
+      }
 
       const contentType = response.headers.get("Content-Type") || "";
 
       if (type === "json") {
         if (!contentType.includes("application/json")) {
+          await response.body?.cancel();
           console.warn(
             `[http] Expected JSON but got ${contentType} for ${redactUrl(url)}`,
           );

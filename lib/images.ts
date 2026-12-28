@@ -272,43 +272,35 @@ export function floydSteinberg(
  * Save a resized, colour-dithered version of a cover image.
  *
  * Downscales to a square, reduces to a 16-colour palette with libimagequant's Floyd–Steinberg dithering, then encodes as lossless WebP.
- * Failures are logged and swallowed so cover fetching never breaks the build.
  *
  * @param input - Filesystem path or in-memory bytes of the source image.
  * @param outputPath - Filesystem path for the resulting `.webp` file.
  * @param width - Square edge length in pixels. Defaults to `290`.
- * @returns A promise resolving once the file is written or an error is logged.
  */
 export async function saveColorVersion(
   input: string | Uint8Array,
   outputPath: string,
   width = 290,
 ) {
-  try {
-    const sharp = (await import("sharp")).default;
-    // Auto-orient like ditherWithSharp, or the hover reveal would show a differently rotated cover.
-    const ditheredBuffer = await sharp(input)
-      .autoOrient()
-      .resize(width, width, { fit: "cover" })
-      .png({
-        palette: true,
-        colors: 16,
-        dither: 1.0,
-      })
-      .toBuffer();
+  const sharp = (await import("sharp")).default;
+  // Auto-orient like ditherWithSharp, or the hover reveal would show a differently rotated cover.
+  const ditheredBuffer = await sharp(input)
+    .autoOrient()
+    .resize(width, width, { fit: "cover" })
+    .png({
+      palette: true,
+      colors: 16,
+      dither: 1.0,
+    })
+    .toBuffer();
 
-    await sharp(ditheredBuffer)
-      .webp({
-        lossless: true,
-        effort: 6,
-        quality: 100,
-      })
-      .toFile(outputPath);
-  } catch (e: unknown) {
-    console.error(
-      `[lib/images.ts] Failed to save color cover: ${(e as Error).message}`,
-    );
-  }
+  await sharp(ditheredBuffer)
+    .webp({
+      lossless: true,
+      effort: 6,
+      quality: 100,
+    })
+    .toFile(outputPath);
 }
 
 /**

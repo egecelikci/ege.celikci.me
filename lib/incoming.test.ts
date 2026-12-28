@@ -306,3 +306,14 @@ test("buildOutgoing keeps the language rule and drops outsiders", () => {
   );
   assert.deepEqual(result.has("/en/"), false);
 });
+
+test("buildOutgoing keys the map by normalized source URL", () => {
+  const result = buildOutgoing([
+    { url: "/target/", title: "target" },
+    { url: "/FromPage", title: "from", bodyLinks: ["/target/"] },
+  ]);
+  assert.deepEqual(
+    result.get("/frompage/")!.map((link) => link.url),
+    ["/target/"],
+  );
+});

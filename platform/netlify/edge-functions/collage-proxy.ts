@@ -164,6 +164,8 @@ export default async (req: Request): Promise<Response> => {
     /** Modern Chrome UA → Google Fonts returns WOFF2 */
     const UA =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    const MAX_FONT_BYTES = 512 * 1024;
+    const deadline = AbortSignal.timeout(20_000);
 
     const fetchFontBuffer = async (
       requestedWeight: string | null,
@@ -175,7 +177,7 @@ export default async (req: Request): Promise<Response> => {
 
       const cssRes = await fetch(apiUrl, {
         headers: { "User-Agent": UA },
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(8000)]),
       });
       if (!cssRes.ok) {
         await cssRes.body?.cancel();
@@ -187,18 +189,28 @@ export default async (req: Request): Promise<Response> => {
       const urls: string[] = [];
       let match: RegExpExecArray | null;
       while ((match = urlRegex.exec(css)) !== null) urls.push(match[1]);
-      if (urls.length === 0) return null;
+      const fontUrl = urls[urls.length - 1];
+      if (!fontUrl || !fontUrl.startsWith("https://fonts.gstatic.com/")) {
+        return null;
+      }
 
       /** Google Fonts puts the base Latin subset last */
-      const fontRes = await fetch(urls[urls.length - 1], {
+      const fontRes = await fetch(fontUrl, {
         headers: { "User-Agent": UA },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(10000)]),
       });
       if (!fontRes.ok) {
         await fontRes.body?.cancel();
         return null;
       }
-      return fontRes.arrayBuffer();
+      const declaredSize = Number(fontRes.headers.get("Content-Length") || 0);
+      if (declaredSize > MAX_FONT_BYTES) {
+        await fontRes.body?.cancel();
+        return null;
+      }
+      const buffer = await fontRes.arrayBuffer();
+      if (buffer.byteLength > MAX_FONT_BYTES) return null;
+      return buffer;
     };
 
     try {

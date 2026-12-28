@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readdir } from "node:fs/promises";
+import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 // Local runs read secrets from `.env`; Netlify sets them in the environment, which wins.
@@ -118,12 +118,23 @@ class ImageProcessor {
 
   async inventory() {
     this.existingCovers.clear();
-    if (!existsSync(CONFIG.paths.coverColor)) return;
+    if (
+      !existsSync(CONFIG.paths.coverColor) ||
+      !existsSync(CONFIG.paths.coverMono)
+    ) {
+      return;
+    }
+    const monoIds = new Set(
+      (await readdir(CONFIG.paths.coverMono, { withFileTypes: true }))
+        .filter((e) => e.isFile() && e.name.endsWith(".png"))
+        .map((e) => e.name.slice(0, -".png".length)),
+    );
     for (const entry of await readdir(CONFIG.paths.coverColor, {
       withFileTypes: true,
     })) {
       if (entry.isFile() && entry.name.endsWith(".webp")) {
-        this.existingCovers.add(entry.name.replace(".webp", ""));
+        const id = entry.name.slice(0, -".webp".length);
+        if (monoIds.has(id)) this.existingCovers.add(id);
       }
     }
   }
@@ -133,6 +144,10 @@ class ImageProcessor {
   }
 
   async process(rgid: string, imageBuffer: ArrayBuffer): Promise<void> {
+    await Promise.all([
+      mkdir(CONFIG.paths.coverColor, { recursive: true }),
+      mkdir(CONFIG.paths.coverMono, { recursive: true }),
+    ]);
     const colorPath = join(CONFIG.paths.coverColor, `${rgid}.webp`);
     const monoPath = join(CONFIG.paths.coverMono, `${rgid}.png`);
     const bytes = new Uint8Array(imageBuffer);
@@ -165,19 +180,27 @@ async function getMusicData() {
     { schemaVersion: 2, albums: [] },
     MusicStoreSchema,
   );
-  const albumsMap = new Map(cachedData.albums.map((a) => [a.id, a]));
 
-  console.log("[music] ℹ️ Syncing favorite albums…");
-  const favorites = await fetcher.getFavoriteReviews();
-
-  if (favorites.size === 0 && cachedData.albums.length > 0) {
-    console.warn("[music] ⚠️ Empty favorites response, keeping existing cache");
+  if (!CONFIG.credentials.critiqueBrainzId) {
+    console.warn("[music] ⚠️ CRITIQUEBRAINZ_ID not set, using existing cache");
     return { albums: cachedData.albums };
   }
 
-  console.log(`[music] 🔍 Processing ${favorites.size} albums…`);
+  const albumsMap = new Map(cachedData.albums.map((a) => [a.id, a]));
 
   try {
+    console.log("[music] ℹ️ Syncing favorite albums…");
+    const favorites = await fetcher.getFavoriteReviews();
+
+    if (favorites.size === 0 && cachedData.albums.length > 0) {
+      console.warn(
+        "[music] ⚠️ Empty favorites response, keeping existing cache",
+      );
+      return { albums: cachedData.albums };
+    }
+
+    console.log(`[music] 🔍 Processing ${favorites.size} albums…`);
+
     const results = await Promise.all(
       Array.from(favorites.entries()).map(async ([id, ratedAt]) => {
         let album = albumsMap.get(id);
@@ -216,7 +239,7 @@ async function getMusicData() {
             if (processedAlbum) album = processedAlbum;
           }
         } else {
-          album.ratedAt = ratedAt;
+          album = { ...album, ratedAt };
         }
         return album;
       }),

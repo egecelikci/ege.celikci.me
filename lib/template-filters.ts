@@ -1,6 +1,8 @@
 import xss from "xss";
 import { noteTitle as buildNoteTitle } from "./incoming.ts";
 import { pageType as schemaPageType } from "./schema.ts";
+import type { Webmention } from "./schemas.ts";
+import { filterPageWebmentions } from "./webmention-stats.ts";
 import { isOwnWebmention as isOwn, ownUrls } from "./webmentions.ts";
 
 /** The site metadata these filters need. Passed in so this module stays a leaf: it never reads `src/_data` itself. */
@@ -17,26 +19,26 @@ export interface FilterMeta {
   readonly git: { readonly host: string };
 }
 
-interface Webmention {
-  author?: {
-    name?: string;
-    type?: string;
-    url?: string | null;
-    photo?: string | null;
-  } | null;
-  published?: string | null;
-  "wm-received"?: string;
-  content?: {
+type WebmentionLike = Pick<
+  Webmention,
+  | "author"
+  | "published"
+  | "wm-received"
+  | "content"
+  | "wm-target"
+  | "wm-property"
+  | "wm-source"
+  | "url"
+  | "photo"
+>;
+
+export type SanitizedWebmentionEntry = Omit<WebmentionLike, "content"> & {
+  content: {
     html?: string | null;
     text?: string | null;
-    value?: string | null;
-  } | null;
-  "wm-target"?: string;
-  "wm-property"?: string;
-  "wm-source"?: string;
-  url?: string | string[] | null;
-  photo?: string | string[] | null;
-}
+    value: string;
+  };
+};
 
 export function createFilters({ site, author, git }: FilterMeta) {
   const SITE_URL = site.url;
@@ -65,25 +67,14 @@ export function createFilters({ site, author, git }: FilterMeta) {
       return buildNoteTitle(title, date);
     },
 
-    isOwnWebmention: (webmention: Webmention): boolean =>
+    isOwnWebmention: (webmention: Parameters<typeof isOwn>[0]): boolean =>
       isOwn(webmention, OWN_URLS),
 
     webmentionsByUrl: function (
-      webmentions: Webmention[] | undefined,
+      webmentions: WebmentionLike[] | undefined,
       url: string,
       syndication?: Record<string, string>,
-    ): Webmention[] {
-      if (!webmentions) return [];
-      const absoluteUrl = url.startsWith("http") ? url : SITE_URL + url;
-      const cleanUrl = (u: string) => u.replace(/\/+$/, "");
-      const targetUrl = cleanUrl(absoluteUrl);
-      const allowedTypes = [
-        "mention-of",
-        "in-reply-to",
-        "like-of",
-        "repost-of",
-      ];
-
+    ): SanitizedWebmentionEntry[] {
       const xssOptions = {
         whiteList: {
           b: [],
@@ -94,31 +85,12 @@ export function createFilters({ site, author, git }: FilterMeta) {
         },
       };
 
-      const syndicationUrls = syndication
-        ? Object.values(syndication).map(cleanUrl)
-        : [];
-
-      const orderByDate = (a: Webmention, b: Webmention) =>
+      const orderByDate = (a: WebmentionLike, b: WebmentionLike) =>
         new Date(a.published || a["wm-received"] || "").getTime() -
         new Date(b.published || b["wm-received"] || "").getTime();
 
-      const checkRequiredFields = (entry: Webmention) => {
-        const { author } = entry;
-        return !!author && !!author.name;
-      };
-
-      const isSyndicated = (entry: Webmention) => {
-        const source = cleanUrl(entry["wm-source"] || "");
-        const entryUrl = Array.isArray(entry.url)
-          ? entry.url[0] || ""
-          : entry.url || "";
-        const url = cleanUrl(entryUrl);
-        return (
-          syndicationUrls.includes(source) || syndicationUrls.includes(url)
-        );
-      };
-
-      const clean = (entry: Webmention) => {
+      const clean = (entry: WebmentionLike): SanitizedWebmentionEntry => {
+        let value = "";
         if (entry.content) {
           const { html, text } = entry.content;
 
@@ -126,31 +98,33 @@ export function createFilters({ site, author, git }: FilterMeta) {
             if (html.length > 2000) {
               // The source URL comes from whoever sent the webmention. Parsing it keeps only http(s), and `href` percent-encodes the quotes and brackets that could break out of the attribute; xss still runs over the result.
               const source = httpUrl(entry["wm-source"]);
-              entry.content.value = source
+              value = source
                 ? xss(
                     `mentioned this in <a href="${source}">${source}</a>`,
                     xssOptions,
                   )
                 : "";
             } else {
-              entry.content.value = xss(html, xssOptions);
+              value = xss(html, xssOptions);
             }
           } else {
-            entry.content.value = xss(text || "", xssOptions);
+            value = xss(text || "", xssOptions);
           }
-        } else {
-          entry.content = { value: "" };
         }
 
-        return entry;
+        return {
+          ...entry,
+          content: { ...entry.content, value },
+        };
       };
 
-      return webmentions
-        .filter((entry) => cleanUrl(entry["wm-target"] || "") === targetUrl)
-        .filter((entry) => allowedTypes.includes(entry["wm-property"] || ""))
-        .filter((entry) => !isSyndicated(entry))
-        .filter((entry) => !filters.isOwnWebmention(entry))
-        .filter(checkRequiredFields)
+      return filterPageWebmentions(
+        webmentions,
+        SITE_URL,
+        url,
+        (entry) => filters.isOwnWebmention(entry),
+        syndication,
+      )
         .map(clean)
         .sort(orderByDate);
     },

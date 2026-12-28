@@ -153,7 +153,7 @@ test("lb route validates usernames, maps error statuses, normalizes albums, and 
   );
 });
 
-test("font route rejects invalid family and weight", async () => {
+test("font route validates params, enforces gstatic host and size bounds, and caches valid fonts", async () => {
   assert.equal(
     (await callProxy("/api/collage-proxy/font/family/Bad$Font")).status,
     400,
@@ -162,6 +162,64 @@ test("font route rejects invalid family and weight", async () => {
     (await callProxy("/api/collage-proxy/font/family/DM%20Sans/weight/bold"))
       .status,
     400,
+  );
+
+  // Rejects CSS pointing outside fonts.gstatic.com
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://fonts.googleapis.com/")) {
+      return new Response(
+        "@font-face { src: url(https://evil.example/a.woff2); }",
+        { status: 200 },
+      );
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+  assert.equal(
+    (await callProxy("/api/collage-proxy/font/family/DM%20Sans/weight/400"))
+      .status,
+    502,
+  );
+
+  // Rejects oversized font responses
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://fonts.googleapis.com/")) {
+      return new Response(
+        "@font-face { src: url(https://fonts.gstatic.com/s/dmsans/a.woff2); }",
+        { status: 200 },
+      );
+    }
+    return new Response(new Uint8Array(600 * 1024), { status: 200 });
+  };
+  assert.equal(
+    (await callProxy("/api/collage-proxy/font/family/DM%20Sans/weight/400"))
+      .status,
+    502,
+  );
+
+  // Falls back from requested weight to 400 and caches valid WOFF2
+  const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0x00, 0x01]);
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("wght@700"))
+      return new Response("missing", { status: 400 });
+    if (url.startsWith("https://fonts.googleapis.com/")) {
+      return new Response(
+        "@font-face { src: url(https://fonts.gstatic.com/s/dmsans/latin.woff2); }",
+        { status: 200 },
+      );
+    }
+    return new Response(woff2, { status: 200 });
+  };
+  const ok = await callProxy(
+    "/api/collage-proxy/font/family/DM%20Sans/weight/700",
+  );
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get("Content-Type"), "font/woff2");
+  assert.equal(
+    ok.headers.get("Netlify-CDN-Cache-Control"),
+    "public, max-age=31536000, immutable, durable",
   );
 });
 
