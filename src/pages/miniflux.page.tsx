@@ -2,11 +2,10 @@ import MinifluxItem, {
   type MinifluxEntry,
 } from "../_components/ui/MinifluxItem.tsx";
 
-export const title = "Miniflux Rules";
+export const title = "Miniflux rules";
 export const description =
   "rules for filtering, rewriting and scraping content";
 export const tags = ["feeds", "software", "setup"];
-export const label = "feed rules";
 export const prose = false;
 
 export default function MinifluxPage({

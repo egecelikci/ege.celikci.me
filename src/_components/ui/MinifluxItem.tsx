@@ -15,27 +15,23 @@ export default function MinifluxItem({ index, item }: MinifluxItemProps) {
   return (
     <article class="miniflux-item">
       <div class="miniflux-item__header">
-        <span class="miniflux-item__index">Entry No. {index + 1}</span>
+        <span class="miniflux-item__index">entry no. {index + 1}</span>
         <h2 class="miniflux-item__title">
           <a href={item.url}>{item.title}</a>
         </h2>
       </div>
 
       <div class="miniflux-item__source-row">
-        <span class="miniflux-item__source-badge">Source</span>
+        <span class="miniflux-item__source-badge">source</span>
         <code class="miniflux-item__source-code">{item.feed}</code>
       </div>
 
       <div class="miniflux-item__body">
         {item.scraper_rules && (
-          <div>
-            <p class="miniflux-item__rule">{item.scraper_rules}</p>
-          </div>
+          <p class="miniflux-item__rule">{item.scraper_rules}</p>
         )}
         {item.content_rewrite_rules && (
-          <div>
-            <p class="miniflux-item__rewrite">{item.content_rewrite_rules}</p>
-          </div>
+          <p class="miniflux-item__rewrite">{item.content_rewrite_rules}</p>
         )}
       </div>
     </article>

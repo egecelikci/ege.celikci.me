@@ -3,8 +3,8 @@ import EmptyState from "../../_components/base/EmptyState.tsx";
 import EventCard from "../../_components/features/EventCard.tsx";
 import SectionHeader from "../../_components/ui/SectionHeader.tsx";
 
-export const title = "Events Archive";
-export const description = "Past music events in İzmir.";
+export const title = "events archive";
+export const description = "past music events in İzmir";
 export const searchable = false;
 export const prose = false;
 export const navigation = {

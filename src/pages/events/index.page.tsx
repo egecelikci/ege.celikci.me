@@ -55,7 +55,7 @@ export default function EventsPage({ mb_events }: Lume.Data) {
         <div class="event-empty">
           <EmptyState
             title="no upcoming events"
-            description="There are currently no events listed for İzmir in the database."
+            description="there are currently no events listed for İzmir in the database"
           />
         </div>
       )}

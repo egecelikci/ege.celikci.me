@@ -45,7 +45,7 @@ export default function PageFooter({
                 icon: "badge-question-mark",
                 catalog: "lucide",
                 url: "https://indieweb.org/Webmention",
-                label: "What’s this?",
+                label: "what’s this?",
               },
             ]}
           />

@@ -89,7 +89,7 @@ export default function EventLayout({
                     (labelRel) =>
                       labelRel.label && (
                         <div class="event-page__organizer">
-                          <SectionHeader title="Presented by" />
+                          <SectionHeader title="presented by" />
                           <a
                             href={`https://musicbrainz.org/label/${labelRel.label.id}`}
                             class="event-page__organizer-name event-page__entity-link"
@@ -104,7 +104,7 @@ export default function EventLayout({
 
               <div class="event-page__meta-row" data-pagefind-ignore>
                 <div class="event-page__meta-col">
-                  <SectionHeader title="Date & Time" />
+                  <SectionHeader title="date & time" />
                   <div class="event-page__meta-value">
                     {event.beginDate ? (
                       <>
@@ -126,7 +126,7 @@ export default function EventLayout({
 
                 {event.local?.price && (
                   <div class="event-page__meta-col event-page__meta-col--fee">
-                    <SectionHeader title="Entry Fee" />
+                    <SectionHeader title="entry fee" />
                     <div class="event-page__meta-value event-page__meta-value--fee">
                       {event.local.price}
                     </div>
@@ -153,7 +153,7 @@ export default function EventLayout({
 
             <div class="event-page__lineup">
               <section class="event-page__section">
-                <SectionHeader title="Lineup" />
+                <SectionHeader title="lineup" />
                 {artistRels.length > 0 ? (
                   <ul class="event-page__artist-list">
                     {artistRels.map(
@@ -180,14 +180,14 @@ export default function EventLayout({
                   </ul>
                 ) : (
                   <p class="event-page__tba" data-pagefind-ignore>
-                    Lineup TBA
+                    lineup TBA
                   </p>
                 )}
               </section>
 
               {event.setlist && (
                 <section class="event-page__section">
-                  <SectionHeader title="Setlist" />
+                  <SectionHeader title="setlist" />
                   <Setlist content={event.setlist} />
                 </section>
               )}
@@ -209,7 +209,7 @@ export default function EventLayout({
             )}
 
             <section class="event-page__section">
-              <SectionHeader title="Venue" />
+              <SectionHeader title="venue" />
               {venueRel?.place ? (
                 <div class="event-page__venue-body">
                   <div class="event-page__venue-header">
@@ -245,7 +245,7 @@ export default function EventLayout({
                 </div>
               ) : (
                 <p class="event-page__tba" data-pagefind-ignore>
-                  Venue TBA
+                  venue TBA
                 </p>
               )}
             </section>
@@ -255,7 +255,7 @@ export default function EventLayout({
         {gallery && gallery.length > 0 && (
           <section class="event-page__gallery" data-pagefind-ignore>
             <SectionHeader
-              title="Photographs"
+              title="photographs"
               rightContent={
                 <span class="typography-label text-text-muted">
                   {gallery.length}

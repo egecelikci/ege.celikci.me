@@ -53,7 +53,7 @@ export default function Video({
           <span class="video-card__title">{title}</span>
           <span class="video-card__play" data-pagefind-ignore>
             <Icon name="play" catalog="lucide" size={16} />
-            <span>Click to load video from {embed.providerName}</span>
+            <span>click to load video from {embed.providerName}</span>
           </span>
         </button>
       </div>

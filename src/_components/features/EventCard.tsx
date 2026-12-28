@@ -37,7 +37,7 @@ export default function EventCard({ event }: EventCardProps) {
         ) : (
           <EmptyState
             icon="image"
-            title="No poster"
+            title="no poster"
             size="sm"
             classes="empty-state--fill"
           />

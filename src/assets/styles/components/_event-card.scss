@@ -148,7 +148,6 @@
     @media (hover: hover) and (pointer: fine) {
       &:hover {
         border-color: var(--color-primary-muted);
-        box-shadow: var(--shadow-elevated);
 
         .event-card__poster-image {
           transform: scale(1.05);
