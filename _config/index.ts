@@ -34,6 +34,7 @@ import typst from "../plugins/typst.ts";
 
 import { isProduction } from "../lib/env.ts";
 import { bindLumeHelpers } from "../lib/lume-helpers.ts";
+import qrCodes from "../plugins/qr.ts";
 import typstOgImages from "../plugins/typst_og.ts";
 import assets from "./assets.ts";
 import feeds from "./feeds.ts";
@@ -144,6 +145,7 @@ export default function () {
         }),
       )
       .use(assets())
+      .use(qrCodes())
       .use(feeds())
       .use(markdown())
       .use(gitDate({ varName: "updated" }))

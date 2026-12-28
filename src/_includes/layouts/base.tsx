@@ -18,13 +18,6 @@ type BaseData = Lume.Data & {
   extraStyles?: string[];
   canonicalUrl?: string;
   crumbSuffix?: string;
-  webrings?: Array<{
-    name: string;
-    url: string;
-    prev: string;
-    next: string;
-    emoji: string;
-  }>;
 };
 
 export default function BaseLayout({
@@ -43,7 +36,6 @@ export default function BaseLayout({
   crumbSuffix,
   page,
   gitInfo,
-  webrings,
   children,
 }: BaseData) {
   const resolveUrl = lumeHelper("url");
@@ -172,7 +164,11 @@ export default function BaseLayout({
             {children}
           </main>
 
-          <Footer page={page} gitInfo={gitInfo} webrings={webrings} />
+          <Footer
+            page={page}
+            url={canonicalUrl || absoluteUrl}
+            gitInfo={gitInfo}
+          />
           <SocialLinks />
           <Lightbox />
 
