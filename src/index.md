@@ -37,5 +37,4 @@ anyhow, you can [contact me](/contact/) for anything!
 - [events in İzmir](/events/) — upcoming music events pulled from MusicBrainz
 - [collage](/collage/) — generate ListenBrainz album collages, intended for sharing on vertical formats like stories
 - [games](/games/) — the family Steam library, curated for easy browsing
-- [search](/search/) — find pages on the website
 - [topics](/tags/) — tags can be used to navigate in website
