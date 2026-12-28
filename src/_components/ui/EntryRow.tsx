@@ -24,10 +24,7 @@ export default async function EntryRow({
   const isNote =
     entry.type === "note" || Boolean(entry.url?.startsWith("/notes/"));
   const typeLabel = isNote ? "note" : entry.type || "entry";
-  const showTitle = Boolean(
-    entry.title &&
-    (!isNote || !(entry as { isAutoTitle?: boolean }).isAutoTitle),
-  );
+  const showTitle = Boolean(entry.title);
   const entryUrl = entry.url ? url(entry.url) : "";
 
   const parsedDate =

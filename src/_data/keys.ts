@@ -79,9 +79,6 @@ const withFingerprint = (key: MachineKey) => ({
 
 export default {
   principal,
-  authentication: keys
-    .filter((key) => key.purpose === "authentication")
-    .map(withFingerprint),
   signing: keys
     .filter((key) => key.purpose === "signing" && key.validBefore === undefined)
     .map(withFingerprint),

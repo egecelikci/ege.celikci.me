@@ -5,9 +5,11 @@ import type {
   EnrichedMBEvent,
   LocalEventData,
 } from "../lib/events.ts";
-import type { MBRelationPlace } from "../lib/schemas.ts";
+import type { IncomingLink } from "../lib/incoming.ts";
+import type { PageStats } from "../lib/webmention-stats.ts";
 import type { PostImage } from "../plugins/preprocessors/media.ts";
 import type { WebmentionFeed } from "../src/types/index.ts";
+import type { author, site } from "./metadata.ts";
 
 /** A link a page declares: provenance, a related page, or syndication. */
 export interface PageLink {
@@ -20,53 +22,12 @@ export interface PageLink {
 }
 
 export interface SiteData {
-  site: {
-    title: string;
-    host: string;
-    description: string;
-    lang: string;
-    locale: string;
-    url: string;
-  };
-  author: {
-    name: string;
-    avatar: string;
-    email: string;
-    username: string;
-    links: Array<{
-      id: string;
-      name: string;
-      url: string;
-      icon: string;
-      label?: string;
-      relMe?: boolean;
-      keyUrl?: string;
-      priority?: number;
-    }>;
-    social: {
-      mastodon: { name: string; url: string };
-      signal: { url: string };
-      matrix: {
-        username: string;
-        homeserver: string;
-        devices: Array<{ name: string; id: string }>;
-      };
-    };
-  };
+  site: typeof site;
+  author: typeof author;
 }
 
-export interface WebmentionStats {
-  likes: number;
-  reposts: number;
-  replies: number;
-}
-
-export interface Backlink {
-  url: string;
-  title: string;
-  /** date of the linking page; incoming list renders newest-first */
-  date?: Date | string;
-}
+export type WebmentionStats = PageStats;
+export type Backlink = IncomingLink;
 
 declare global {
   namespace Lume {
@@ -78,7 +39,6 @@ declare global {
       search: Searcher;
       mb_events: EnrichedIzmirEvents;
       events: Record<string, LocalEventData>;
-      venues: Record<string, Partial<MBRelationPlace>>;
       stats?: WebmentionStats;
       webmentions?: WebmentionFeed;
       images?: PostImage[];
@@ -90,8 +50,6 @@ declare global {
       updated?: Date;
       edited?: boolean;
       coverImage?: string;
-      coverImageAlt?: string;
-      metaImage?: string;
       links?: PageLink[];
       alternateFeeds?: Array<{ type: string; url: string; label: string }>;
       tag?: string;
@@ -99,7 +57,6 @@ declare global {
       searchable?: boolean;
       noindex?: boolean;
       prose?: boolean;
-      backlink?: Backlink;
       /** reverse link index built by plugins/preprocessors/incoming.ts */
       backlinks?: Backlink[];
       /** the pages this one links to, same graph read forwards */

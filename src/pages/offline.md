@@ -1,6 +1,5 @@
 ---
 title: "You are currently offline"
-backlink: false
 searchable: false
 ---
 

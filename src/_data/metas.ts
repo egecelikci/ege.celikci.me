@@ -9,7 +9,7 @@ export default {
   author: author.name,
   fediverse: author.social.mastodon.name,
   title: "=title",
-  image: "=metaImage || =image || =coverImage",
+  image: "=image || =coverImage",
   icon: "/assets/images/favicon/favicon.svg",
   generator: true,
   // `type` is our page kind (note, event, tag), not an Open Graph type, so pages opt in with `ogType`.

@@ -13,7 +13,7 @@ import { z } from "zod";
  *
  * Real records such as `Record<string, string>` keep their index signature, because only the `unknown` catch-all is removed.
  */
-export type Declared<T> = T extends readonly (infer U)[]
+type Declared<T> = T extends readonly (infer U)[]
   ? Declared<U>[]
   : T extends object
     ? {
@@ -28,7 +28,7 @@ export type Declared<T> = T extends readonly (infer U)[]
     : T;
 
 /** The declared type a schema validates to. */
-export type Model<S extends z.ZodType> = Declared<z.output<S>>;
+type Model<S extends z.ZodType> = Declared<z.output<S>>;
 
 // MUSIC
 
@@ -72,7 +72,6 @@ export const MusicStoreSchema = z
   })
   .passthrough();
 
-export type ArtistCredit = Model<typeof artistCreditSchema>;
 export const AlbumSchema = albumSchema;
 export type Album = Model<typeof albumSchema>;
 /** An album whose cover images have been produced. */
@@ -97,7 +96,6 @@ export const CritiqueBrainzResponseSchema = z
   .passthrough();
 
 export type CritiqueBrainzReview = Model<typeof critiqueBrainzReviewSchema>;
-export type CritiqueBrainzResponse = Model<typeof CritiqueBrainzResponseSchema>;
 
 // STEAM
 
@@ -143,9 +141,6 @@ export const GamesStoreSchema = z
 
 /** Raw game entry from IPlayerService/GetOwnedGames (include_appinfo=1). */
 export type SteamOwnedGame = Model<typeof steamOwnedGameSchema>;
-export type SteamOwnedGamesResponse = Model<
-  typeof SteamOwnedGamesResponseSchema
->;
 /** One game in the consolidated family library, keyed by appid. */
 export type SteamGameEntry = Model<typeof steamGameEntrySchema>;
 /** Persisted Steam cache shape (`src/_data/games.json`). */
@@ -351,16 +346,9 @@ export const RawIzmirEventsSchema = z
   })
   .passthrough();
 
-export type MBRelationArtist = Model<typeof mbArtistSchema>;
-export type MBRelationPlace = Model<typeof mbPlaceSchema>;
-export type MBRelationLabel = Model<typeof mbLabelSchema>;
 export type MBRelation = Model<typeof mbRelationSchema>;
 /** A raw event as returned by the MusicBrainz API and cached to disk. */
 export type MBEvent = Model<typeof mbEventSchema>;
-/** A page of events as returned by the MusicBrainz browse endpoint. */
-export type MBEventList = Model<typeof MBEventListSchema>;
-/** Event Art Archive poster metadata. */
-export type EAAPosterInfo = Model<typeof EAAPosterInfoSchema>;
 /** Persisted MusicBrainz event cache (`src/_data/mb_events.json`). */
 export type RawIzmirEvents = Model<typeof RawIzmirEventsSchema>;
 

@@ -30,8 +30,6 @@ import slugifyPlugin from "@lumeland/plugin-slugify-urls";
 import validateHTML from "@lumeland/plugin-validate-html";
 import wellKnown from "@lumeland/plugin-well-known";
 
-import typst from "../plugins/typst.ts";
-
 import { isProduction } from "../lib/env.ts";
 import { bindLumeHelpers } from "../lib/lume-helpers.ts";
 import qrCodes from "../plugins/qr.ts";
@@ -40,19 +38,14 @@ import assets from "./assets.ts";
 import feeds from "./feeds.ts";
 import markdown from "./markdown.ts";
 
-import {
-  atproto,
-  author,
-  git as gitMetadata,
-  site as siteMetadata,
-} from "./metadata.ts";
+import { atproto, author, site as siteMetadata } from "./metadata.ts";
 
 export default function () {
   const isDev = !isProduction;
 
   return (site: Lume.Site) => {
     bindLumeHelpers(site);
-    site.use(imageSize()).use(jsx()).use(slugifyPlugin()).use(typst());
+    site.use(imageSize()).use(jsx()).use(slugifyPlugin());
 
     // Imported statically: Lume does not await an async plugin, so the plugins registered after an await would land after the config returned.
     if (!isDev) site.use(typstOgImages());
@@ -66,11 +59,7 @@ export default function () {
         }),
       )
       .use(extractDate())
-      .use(
-        date({
-          formats: { URL: "yyyyMMddHHmmss" },
-        }),
-      )
+      .use(date())
       .use(
         sitemap({
           stylesheet: "/sitemap.xsl",
@@ -217,9 +206,5 @@ export default function () {
           }),
         );
     }
-
-    site.data("site", siteMetadata);
-    site.data("author", author);
-    site.data("git", gitMetadata);
   };
 }

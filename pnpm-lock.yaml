@@ -227,9 +227,6 @@ importers:
       '@lumeland/plugin-image-size':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
-      '@lumeland/plugin-inline':
-        specifier: 1.0.0
-        version: 1.0.0(@lumeland/core@1.0.3)
       '@lumeland/plugin-json-ld':
         specifier: 1.0.0
         version: 1.0.0(@lumeland/core@1.0.3)
@@ -772,11 +769,6 @@ packages:
 
   '@lumeland/plugin-image-size@1.0.0':
     resolution: {integrity: sha512-iadaKR+2U/4COPdz/eiVwoONTG59kC7dWMBCRThztOHV232vy2e4YmovLf3QjUmKuC2DJySXyPYyJw6wwGDVdw==}
-    peerDependencies:
-      '@lumeland/core': ^1.0.0
-
-  '@lumeland/plugin-inline@1.0.0':
-    resolution: {integrity: sha512-hbqJqus+tdYVb97ButZHmfvdclnRDgsDtra7HPiGdMQUgvoOn+FlFkALAtVj4gzo0fG16Q34hUzVbb8sJaKSlg==}
     peerDependencies:
       '@lumeland/core': ^1.0.0
 
@@ -2918,11 +2910,6 @@ snapshots:
     dependencies:
       '@lumeland/core': 1.0.3
       image-dimensions: 2.6.0
-
-  '@lumeland/plugin-inline@1.0.0(@lumeland/core@1.0.3)':
-    dependencies:
-      '@lumeland/core': 1.0.3
-      deno-std: 1.6.0
 
   '@lumeland/plugin-json-ld@1.0.0(@lumeland/core@1.0.3)':
     dependencies:

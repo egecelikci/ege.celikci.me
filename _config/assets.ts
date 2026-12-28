@@ -1,6 +1,5 @@
 import esbuild from "@lumeland/plugin-esbuild";
 import icons from "@lumeland/plugin-icons";
-import inline from "@lumeland/plugin-inline";
 import lightningcss from "@lumeland/plugin-lightningcss";
 import picture from "@lumeland/plugin-picture";
 import sass from "@lumeland/plugin-sass";
@@ -127,7 +126,6 @@ export default function () {
           spriteFile: "/assets/icons/icons.sprite.svg",
         }),
       )
-      .use(inline())
       .use(picture())
       .use(searchThumbnails)
       .use(transformImages())

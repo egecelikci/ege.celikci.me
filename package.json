@@ -31,7 +31,6 @@
     "@lumeland/plugin-google-fonts": "1.0.0",
     "@lumeland/plugin-icons": "1.0.0",
     "@lumeland/plugin-image-size": "1.0.0",
-    "@lumeland/plugin-inline": "1.0.0",
     "@lumeland/plugin-json-ld": "1.0.0",
     "@lumeland/plugin-jsx": "^1.0.0",
     "@lumeland/plugin-lightningcss": "1.0.0",

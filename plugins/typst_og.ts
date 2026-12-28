@@ -1,16 +1,68 @@
 import { readFile, stat } from "node:fs/promises";
 import { Page } from "@lumeland/core/file.ts";
-import type { TypstEngine } from "./typst.ts";
+import binaryLoader from "@lumeland/core/loaders/binary.ts";
+import { NodeCompiler } from "@myriaddreamin/typst-ts-node-compiler";
 
 const LAYOUT = "/_includes/layouts/og.typ";
+const FONT_EXT = /\.(?:ttf|otf)$/i;
+
+/**
+ * Compile a Typst document to a self-contained plain SVG string.
+ *
+ * @param source - Typst markup source.
+ * @param inputs - String values exposed under `sys.inputs`.
+ * @param compiler - Optional pre-initialized compiler (with site fonts loaded).
+ */
+export function renderOgSvg(
+  source: string,
+  inputs: Record<string, string>,
+  compiler: NodeCompiler = NodeCompiler.create({ workspace: "/" }),
+): string {
+  return compiler.plainSvg({
+    mainFileContent: source,
+    inputs: { "x-target": "svg", ...inputs },
+  });
+}
 
 export default function typstOg() {
   return (site: Lume.Site) => {
-    let engine: TypstEngine | undefined;
+    let compilerPromise: Promise<NodeCompiler> | null = null;
 
-    site.hooks.typst?.((e: TypstEngine) => {
-      engine = e;
-    });
+    async function getCompiler(): Promise<NodeCompiler> {
+      if (!compilerPromise) {
+        compilerPromise = (async () => {
+          const fontEntries = Array.from(
+            new Set([
+              ...site.pages
+                .filter((p) => FONT_EXT.test(p.src.ext))
+                .map((p) => p.src.entry)
+                .filter((e) => e !== undefined),
+              ...site.files
+                .filter((f) => FONT_EXT.test(f.src.ext))
+                .map((f) => f.src.entry)
+                .filter((e) => e !== undefined),
+              ...Array.from(site.fs.entries.values()).filter(
+                (e) => e.type === "file" && FONT_EXT.test(e.path),
+              ),
+            ]),
+          );
+          const fontBlobs = await Promise.all(
+            fontEntries.map(async (entry) => {
+              const { content } = await entry.getContent(binaryLoader);
+              return Buffer.from(content as Uint8Array);
+            }),
+          );
+          return NodeCompiler.create({
+            workspace: "/",
+            fontArgs: [{ fontBlobs }],
+          });
+        })().catch((error) => {
+          compilerPromise = null;
+          throw error;
+        });
+      }
+      return compilerPromise;
+    }
 
     const { cache } = site;
     const templateCache = new Map<string, string>();
@@ -106,17 +158,16 @@ export default function typstOg() {
           return;
         }
 
-        const svg = await engine!.render(typstSource, {
-          url: "/og.svg",
-          "og-title": title,
-          "og-description": desc,
-          "og-image-path": imagePath,
-        });
-
-        const svgText =
-          typeof svg === "string"
-            ? svg
-            : new TextDecoder().decode(svg as Uint8Array);
+        const compiler = await getCompiler();
+        const svgText = renderOgSvg(
+          typstSource,
+          {
+            "og-title": title,
+            "og-description": desc,
+            "og-image-path": imagePath,
+          },
+          compiler,
+        );
 
         if (!svgText.trim().startsWith("<svg")) {
           console.error(`[typst-og] Expected SVG output for ${page.data.url}`);
@@ -142,10 +193,6 @@ export default function typstOg() {
     }
 
     site.process([".html"], async (pages) => {
-      if (!engine) {
-        console.error("[typst-og] Typst engine not found.");
-        return;
-      }
       await Promise.all(pages.map(processPage));
     });
   };

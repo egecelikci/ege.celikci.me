@@ -20,7 +20,7 @@ const shikiConfig = {
   defaultColor: "light-dark()",
 };
 
-export const remarkPlugin = () => {
+const remarkPlugin = () => {
   return (site: Lume.Site) => {
     site.use(
       remark({

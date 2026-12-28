@@ -7,15 +7,12 @@
 
 export type {
   Album,
-  ArtistCredit,
-  CritiqueBrainzResponse,
   CritiqueBrainzReview,
   GamesStore,
   MusicStore,
   ProcessedAlbum,
   SteamGameEntry,
   SteamOwnedGame,
-  SteamOwnedGamesResponse,
   Webmention,
   WebmentionFeed,
 } from "../../lib/schemas.ts";

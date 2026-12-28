@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
+import { NON_PERFORMER_ROLES } from "../../lib/events.ts";
 import { getLinkInfo } from "../../lib/links.ts";
 import type { MBRelation } from "../../lib/schemas.ts";
 
@@ -136,15 +137,7 @@ export default async function* ({ mb_events, events }: Lume.Data) {
 
     /** Gather all credits from MB relations */
     const allCredits: Credit[] = (event.relations || [])
-      .filter((rel: MBRelation) =>
-        [
-          "illustration",
-          "graphic design",
-          "artwork",
-          "design",
-          "engineer",
-        ].includes(rel.type),
-      )
+      .filter((rel: MBRelation) => NON_PERFORMER_ROLES.includes(rel.type))
       .map((rel: MBRelation) => {
         const artistId = rel.artist?.id;
         const artistName = rel["target-credit"] || rel.artist?.name;

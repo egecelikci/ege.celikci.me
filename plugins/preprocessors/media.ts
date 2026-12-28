@@ -250,10 +250,6 @@ export default function () {
 
         if (!page.data.coverImage) {
           page.data.coverImage = cover.src;
-          page.data.coverImageAlt = cover.alt;
-        }
-        if (!page.data.metaImage && page.data.coverImage) {
-          page.data.metaImage = page.data.coverImage;
         }
 
         if (!page.data.description && cover.alt) {

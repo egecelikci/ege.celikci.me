@@ -1,8 +1,6 @@
 import Icon from "../base/Icon.tsx";
 import MediaCredits, { type MediaCredit } from "./MediaCredits.tsx";
 
-export type VideoCredit = MediaCredit;
-
 export interface VideoProps {
   id?: string;
   src?: string;
