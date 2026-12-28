@@ -1,5 +1,6 @@
 import type { PostImage } from "../../../plugins/preprocessors/media.ts";
 import { lumeHelper } from "../../../lib/lume-helpers.ts";
+import Icon from "../base/Icon.tsx";
 
 export interface MediaProps {
   images?: PostImage[];
@@ -32,6 +33,7 @@ export default function Media({
   const isAuto = aspect === "auto";
   const isFlow = !isAuto && count > 4;
   const shown = images.slice(0, count);
+  const hidden = hasMore ? images.slice(count) : [];
 
   const gridClass = isAuto
     ? "media-grid--auto"
@@ -40,86 +42,102 @@ export default function Media({
       : `media-grid--eq${count}`;
 
   return (
-    <div
-      class={
-        card ? `media-grid ${gridClass} ledger-card` : `media-grid ${gridClass}`
-      }
-      data-lightbox-group={slugify(images[0].src)}
-    >
-      {shown.map((image, i) => {
-        const isPanoramic = Boolean(
-          image.width && image.height && image.width / image.height > 2,
-        );
-        let itemClass = "";
-        if (isPanoramic && !isAuto) {
-          itemClass = "media--span-full";
-        } else if (!isFlow && count === 3 && i === 0 && !isAuto) {
-          itemClass = "media--span-row";
+    <>
+      <div
+        class={
+          card
+            ? `media-grid ${gridClass} ledger-card`
+            : `media-grid ${gridClass}`
         }
+        data-lightbox-group={slugify(images[0].src)}
+      >
+        {shown.map((image, i) => {
+          const isPanoramic = Boolean(
+            image.width && image.height && image.width / image.height > 2,
+          );
+          let itemClass = "";
+          if (isPanoramic && !isAuto) {
+            itemClass = "media--span-full";
+          } else if (!isFlow && count === 3 && i === 0 && !isAuto) {
+            itemClass = "media--span-row";
+          }
 
-        const isMore = hasMore && i === count - 1;
-        const isMoreLink = isMore && Boolean(postUrl);
-        const tileHref = postUrl || image.src;
-        const linkClasses = [
-          "media",
-          !isMoreLink && "lightbox-trigger",
-          isAuto && "media--auto",
-          isMore && "media--more",
-          itemClass,
-        ]
-          .filter(Boolean)
-          .join(" ");
+          const linkClasses = ["media", "lightbox-trigger", itemClass]
+            .filter(Boolean)
+            .join(" ");
 
-        const caption = (image.alt || "").split("\n")[0].trim();
+          const caption = (image.alt || "").split("\n")[0].trim();
 
-        return (
+          return (
+            <a
+              href={url(image.src)}
+              class={linkClasses}
+              aria-label={image.alt ? undefined : "view image"}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-src={url(image.src)}
+              data-pswp-width={image.width}
+              data-pswp-height={image.height}
+              data-cropped="true"
+              data-post-url={postUrl ? url(postUrl) : undefined}
+            >
+              <img
+                src={url(image.src)}
+                alt={image.alt}
+                image-size
+                transform-images="avif webp jpg 640 1280 1920"
+                sizes={sizes}
+                loading={eager ? undefined : "lazy"}
+                fetchpriority={eager ? "high" : undefined}
+                decoding="async"
+                class="media__img"
+              />
+
+              {caption && (
+                <>
+                  <span
+                    class="media__alt"
+                    aria-hidden="true"
+                    data-pagefind-ignore
+                  >
+                    alt
+                  </span>
+                  <div class="media__caption" aria-hidden="true">
+                    <span class="media__caption-badge" data-pagefind-ignore>
+                      alt
+                    </span>
+                    <p>{caption}</p>
+                  </div>
+                </>
+              )}
+            </a>
+          );
+        })}
+
+        {hidden.map((image) => (
           <a
-            href={url(tileHref)}
-            class={linkClasses}
-            aria-label={
-              isMore
-                ? `View ${remaining} more ${remaining === 1 ? "photo" : "photos"}`
-                : image.alt || "view image"
-            }
-            target={isMore ? undefined : "_blank"}
-            rel={isMore ? undefined : "noopener noreferrer"}
-            data-src={isMore ? undefined : url(image.src)}
-            data-pswp-width={isMore ? undefined : image.width}
-            data-pswp-height={isMore ? undefined : image.height}
-            data-cropped={isMore ? undefined : "true"}
-            data-post-url={!isMore && postUrl ? url(postUrl) : undefined}
-          >
-            <img
-              src={url(image.src)}
-              alt={image.alt}
-              image-size
-              transform-images="avif webp jpg 640 1280 1920"
-              sizes={sizes}
-              loading={eager ? undefined : "lazy"}
-              fetchpriority={eager ? "high" : undefined}
-              decoding="async"
-              class="media__img"
-            />
+            href={url(image.src)}
+            class="lightbox-trigger hidden"
+            data-src={url(image.src)}
+            data-pswp-width={image.width}
+            data-pswp-height={image.height}
+            data-alt={image.alt}
+            data-cropped="true"
+            data-post-url={postUrl ? url(postUrl) : undefined}
+            aria-hidden="true"
+            tabindex={-1}
+          />
+        ))}
+      </div>
 
-            {!isMore && caption && (
-              <>
-                <div class="media-caption">
-                  <p>{caption}</p>
-                </div>
-                <div class="alt-badge" data-pagefind-ignore>
-                  ALT
-                </div>
-              </>
-            )}
-
-            {isMore && (
-              <div class="media-more" aria-hidden="true">
-                <span class="media-more__count">+{remaining}</span>
-              </div>
-            )}
-          </a>
-        );
-      })}
-    </div>
+      {hasMore && postUrl && (
+        <a href={url(postUrl)} class="media-more-link">
+          <span>
+            +{remaining} more {remaining === 1 ? "photo" : "photos"}
+          </span>
+          <Icon name="arrow-right" size={12} classes="media-more-link__arrow" />
+        </a>
+      )}
+    </>
   );
 }

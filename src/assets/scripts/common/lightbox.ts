@@ -108,7 +108,9 @@ export function initLightbox() {
   });
 
   lightbox.addFilter("thumbEl", (thumbnail, itemData) => {
-    return (itemData.element as HTMLElement) || thumbnail;
+    const el = itemData.element as HTMLElement | undefined;
+    // Hidden overflow anchors on /notes/ have no box; returning null lets PhotoSwipe fade out instead of zooming to (0, 0).
+    return (el?.offsetParent ? el : thumbnail) as HTMLElement;
   });
 
   lightbox.addFilter("placeholderSrc", (placeholderSrc, content) => {
