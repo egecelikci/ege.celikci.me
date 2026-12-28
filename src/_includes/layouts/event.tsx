@@ -5,23 +5,20 @@ import LinkLine, {
 } from "../../_components/layout/LinkLine.tsx";
 import Gallery, { type GalleryImage } from "../../_components/ui/Gallery.tsx";
 import Media from "../../_components/ui/Media.tsx";
+import MediaCredits, {
+  type MediaCredit,
+} from "../../_components/ui/MediaCredits.tsx";
 import SectionHeader from "../../_components/ui/SectionHeader.tsx";
 import Setlist from "../../_components/ui/Setlist.tsx";
-import Video, { type VideoCredit } from "../../_components/ui/Video.tsx";
+import Video from "../../_components/ui/Video.tsx";
 
 export const layout = "layouts/page.tsx";
 export const extraStyles = ["leaflet"];
 
-interface EventCredit {
-  name?: string;
-  url?: string;
-  role: string;
-}
-
 type EventLayoutData = Lume.Data & {
   gallery?: GalleryImage[];
-  posterCredits?: EventCredit[];
-  videoCredits?: EventCredit[];
+  posterCredits?: MediaCredit[];
+  videoCredits?: MediaCredit[];
 };
 
 export default function EventLayout({
@@ -47,10 +44,6 @@ export default function EventLayout({
   );
   const venueRel = relations.find(
     (r) => r["target-type"] === "place" && r.place,
-  );
-
-  const resolvedVideoCredits: VideoCredit[] = (videoCredits ?? []).filter(
-    (c): c is VideoCredit => Boolean(c.name),
   );
 
   const coords = venueRel?.place?.coordinates;
@@ -152,7 +145,7 @@ export default function EventLayout({
                   <Video
                     src={event.local.video.src}
                     title={event.local.video.title}
-                    credits={resolvedVideoCredits}
+                    credits={videoCredits}
                   />
                 </div>
               )}
@@ -203,7 +196,7 @@ export default function EventLayout({
 
           <aside class="event-page__sidebar">
             {posterImages.length > 0 && (
-              <div>
+              <div class="event-page__poster">
                 <Media
                   images={posterImages}
                   aspect="auto"
@@ -211,27 +204,7 @@ export default function EventLayout({
                   sizes="(max-width: 48rem) 100vw, 20rem"
                   eager
                 />
-
-                {posterCredits && posterCredits.length > 0 && (
-                  <div class="media-credits media-credits--poster">
-                    {posterCredits.map((credit) => (
-                      <div class="media-credits__row">
-                        <span class="media-credits__label">{credit.role}</span>
-                        {credit.url ? (
-                          <a
-                            href={credit.url}
-                            target="_blank"
-                            class="media-credits__name"
-                          >
-                            {credit.name}
-                          </a>
-                        ) : (
-                          <span class="media-credits__name">{credit.name}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <MediaCredits credits={posterCredits} />
               </div>
             )}
 
